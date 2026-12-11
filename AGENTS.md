@@ -41,7 +41,7 @@ Antes de realizar cualquier commit:
 5. Agrupa los cambios según su propósito y responsabilidad.
 6. Ejecuta las validaciones correspondientes a los módulos afectados.
 7. Genera un mensaje siguiendo Conventional Commits.
-8. Presenta los archivos, las validaciones y el mensaje propuesto.
+8. Presenta los archivos, incluido el registro de la tarea en el commit que corresponda, las validaciones y el mensaje propuesto.
 9. Espera la aprobación explícita del desarrollador.
 10. Ejecuta `git add` únicamente sobre los archivos autorizados.
 11. Verifica nuevamente los cambios preparados mediante `git diff --cached`.
@@ -101,6 +101,7 @@ Los mensajes de commit deben escribirse en español, utilizando verbos en impera
 - Registra los prompts de seguimiento cuando modifiquen las instrucciones o el alcance de la tarea.
 - Utiliza un archivo .md por tarea.
 - Nombra los archivos siguiendo el formato `dia-mes-año-nombre-tarea.md`.
+- Incluye el archivo de registro de la tarea en el mismo commit que los cambios asociados. Si la tarea requiere varios commits, incluye el registro una sola vez, en el último de la tarea.
 
 Cada registro debe incluir:
 
