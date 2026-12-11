@@ -1,0 +1,94 @@
+# AGENTS.md — Reglas de Commits y Git
+
+## Formato de commits (Conventional Commits)
+- Usa siempre el formato: `<tipo>(<alcance opcional>): <descripción breve en presente e imperativo>`
+- Tipos permitidos:
+  - `feat`: nueva funcionalidad para el usuario
+  - `fix`: corrección de errores
+  - `chore`: tareas de mantenimiento, configuración o dependencias sin cambiar lógica de negocio
+  - `docs`: cambios solo en documentación
+  - `refactor`: cambios de código que no corrigen bugs ni agregan funcionalidades
+  - `test`: agregar o corregir pruebas unitarias o de integración
+  - `style`: formato, espacios, comillas o reglas de lint sin cambiar comportamiento
+- Escribe la descripción en minúsculas, sin punto final y de máximo 72 caracteres.
+- Incluye un cuerpo (`body`) solo cuando haga falta explicar el **porqué** del cambio (no el qué ya se ve en el diff).
+- Si hay un cambio incompatible (`breaking change`), indícalo con `!` tras el tipo/alcance (ej. `feat!: cambiar esquema de respuesta`) o en el pie del commit (`BREAKING CHANGE: ...`).
+
+## Atomicidad y alcance
+- Haz commits pequeños y atómicos: un commit por cambio lógico o tarea concreta.
+- No mezcles cambios no relacionados (por ejemplo, un `refactor` grande junto con un `feat`) en el mismo commit.
+- Verifica que el código compile y pase las pruebas antes de dar por listo un commit.
+
+## Límites y archivos prohibidos
+- **Nunca** hagas commit de secretos, tokens, claves API ni archivos `.env` con credenciales reales.
+- **Nunca** hagas commit de artefactos generados (`dist/`, `build/`), dependencias (`node_modules/`) ni archivos temporales, salvo que el repositorio lo exija explícitamente.
+- No modifiques archivos de configuración globales o lockfiles sin que la tarea lo requiera.
+- No ejecutes `git push --force` ni reescribas historial compartido salvo instrucción explícita.
+
+## Flujo de ramas y PRs
+- Trabaja siempre en una rama nueva creada a partir de la rama principal (`main` o `develop`), nunca directamente sobre la rama protegida.
+- Nombra las ramas de forma descriptiva, por ejemplo: `feat/login-jwt` o `fix/carrito-descuento`.
+- Mantén los commits limpios para facilitar el *squash merge* o la revisión en Pull Request.
+
+## Protocolo de automatización de commits
+
+Antes de realizar cualquier commit:
+
+1. Identifica la rama actual mediante `git branch --show-current`.
+2. Ejecuta `git status --short`.
+3. Analiza los cambios mediante `git diff` y `git diff --cached`.
+4. Revisa los archivos nuevos que todavía no están bajo seguimiento.
+5. Agrupa los cambios según su propósito y responsabilidad.
+6. Ejecuta las validaciones correspondientes a los módulos afectados.
+7. Genera un mensaje siguiendo Conventional Commits.
+8. Presenta los archivos, las validaciones y el mensaje propuesto.
+9. Espera la aprobación explícita del desarrollador.
+10. Ejecuta `git add` únicamente sobre los archivos autorizados.
+11. Verifica nuevamente los cambios preparados mediante `git diff --cached`.
+12. Ejecuta `git commit`.
+13. Informa el resultado y el identificador del commit generado.
+
+## Validaciones por módulo
+
+### Frontend — React y Vite
+
+Cuando existan cambios en `frontend/`, ejecuta desde dicha carpeta:
+
+- `pnpm lint`
+- `pnpm build`
+
+### Backend — FastAPI y Python
+
+Cuando existan cambios en `backend/`, utiliza el entorno virtual del proyecto y ejecuta:
+
+- `python -m compileall app`
+- `python -m pytest`, si existen pruebas configuradas.
+
+Si todavía no existen pruebas, informa esta limitación.
+
+### Documentación
+
+Cuando los cambios afecten únicamente a documentación, no es necesario ejecutar las validaciones del frontend ni del backend.
+
+## Reglas condicionales
+
+- Si no existen cambios, finaliza el proceso.
+- Si existen cambios no relacionados, propone commits independientes.
+- Si alguna validación falla, detén el proceso e informa el error.
+- Si detectas credenciales o información sensible, bloquea el commit.
+- Si existen cambios previamente preparados por el desarrollador, respétalos y solicita autorización antes de modificarlos.
+- Si estás en una rama protegida, solicita autorización para crear una rama nueva.
+- Si el desarrollador rechaza el commit, no lo ejecutes.
+- Si el contenido cambia después de la aprobación, solicita una nueva autorización.
+
+## Supervisión humana
+
+- No ejecutes `git add .` indiscriminadamente.
+- No ejecutes `git push`, `git merge`, `git reset` ni `git rebase` sin autorización explícita.
+- No utilices `--no-verify` para evitar validaciones.
+- No corrijas errores ajenos a la tarea sin autorización.
+- El desarrollador tiene la decisión final sobre los cambios y commits.
+
+## Idioma
+
+Los mensajes de commit deben escribirse en español, utilizando verbos en imperativo y respetando Conventional Commits.
