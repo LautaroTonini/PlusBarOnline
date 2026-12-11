@@ -92,3 +92,37 @@ Cuando los cambios afecten únicamente a documentación, no es necesario ejecuta
 ## Idioma
 
 Los mensajes de commit deben escribirse en español, utilizando verbos en imperativo y respetando Conventional Commits.
+
+## Registro obligatorio de prompts
+
+- Registra todos los prompts utilizados para realizar tareas relacionadas con el proyecto.
+- Almacena los registros en `docs/prompts/history/`.
+- Conserva el prompt original del desarrollador sin modificarlo.
+- Registra los prompts de seguimiento cuando modifiquen las instrucciones o el alcance de la tarea.
+- Utiliza un archivo .md por tarea.
+- Nombra los archivos siguiendo el formato `dia-mes-año-nombre-tarea.md`.
+
+Cada registro debe incluir:
+
+- Fecha.
+- Rama de trabajo.
+- Problema.
+- Objetivo.
+- Prompt original sin modificaciones.
+- Solución implementada.
+- Archivos afectados.
+- Validaciones realizadas.
+- Resultado obtenido.
+- Aprobaciones del desarrollador.
+- Commits realizados (si existen).
+
+### Condiciones
+
+- Si una tarea falla, registra el error y su causa.
+- Si una tarea es rechazada, registra el motivo cuando el desarrollador lo proporcione.
+- Si el prompt contiene información sensible, reemplázala por `[REDACTADO]`.
+- No inventes prompts, resultados, fechas ni aprobaciones.
+- No sobrescribas registros anteriores.
+- No realices commits de los registros sin autorización.
+- No consideres una tarea finalizada hasta completar su registro.
+- No crees registros nuevos para operaciones automaticas de modificacion o guardado de registro de prompts
