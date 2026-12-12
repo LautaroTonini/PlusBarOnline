@@ -40,13 +40,14 @@ Antes de realizar cualquier commit:
 4. Revisa los archivos nuevos que todavía no están bajo seguimiento.
 5. Agrupa los cambios según su propósito y responsabilidad.
 6. Ejecuta las validaciones correspondientes a los módulos afectados.
-7. Genera un mensaje siguiendo Conventional Commits.
-8. Presenta los archivos, incluido el registro de la tarea en el commit que corresponda, las validaciones y el mensaje propuesto.
-9. Espera la aprobación explícita del desarrollador.
-10. Ejecuta `git add` únicamente sobre los archivos autorizados.
-11. Verifica nuevamente los cambios preparados mediante `git diff --cached`.
-12. Ejecuta `git commit`.
-13. Informa el resultado y el identificador del commit generado.
+7. Crea o actualiza el registro del prompt correspondiente a la tarea.
+8. Genera un mensaje siguiendo Conventional Commits.
+9. Presenta los archivos, el registro del prompt, las validaciones y el mensaje propuesto.
+10. Espera la aprobación explícita del desarrollador.
+11. Ejecuta `git add` únicamente sobre los archivos autorizados, incluyendo el registro del prompt.
+12. Verifica nuevamente los cambios preparados mediante `git diff --cached`.
+13. Ejecuta `git commit`.
+14. Informa el resultado y el identificador del commit generado.
 
 ## Validaciones por módulo
 
@@ -127,3 +128,4 @@ Cada registro debe incluir:
 - No realices commits de los registros sin autorización.
 - No consideres una tarea finalizada hasta completar su registro.
 - No crees registros nuevos para operaciones automaticas de modificacion o guardado de registro de prompts
+- No modifiques registros si la operacion es unicamente realizar un git push
