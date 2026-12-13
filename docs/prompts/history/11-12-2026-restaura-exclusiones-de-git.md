@@ -4,7 +4,7 @@
 
 - Fecha: 11-12-2026.
 - Rama de trabajo: `chore/project-setup`.
-- Estado: exclusiones restauradas y verificadas, commit pendiente de aprobación.
+- Estado: exclusiones restauradas, verificadas y registradas en un commit.
 
 ## Problema
 
@@ -37,13 +37,22 @@ Se restauraron `.env`, `.venv/`, `__pycache__/` y `*.pyc` en `.gitignore`.
 
 ## Resultado obtenido
 
-Los archivos `.pyc` dejaron de aparecer entre los archivos sin seguimiento. Se propone `chore(git): actualiza las exclusiones del repositorio` para `.gitignore` y este registro.
+Los archivos `.pyc` dejaron de aparecer entre los archivos sin seguimiento. El commit de exclusiones incluyó `.gitignore` y este registro. La verificación final del diff preparado pasó.
 
 ## Aprobaciones del desarrollador
 
-El desarrollador aprobó los dos commits de la revisión anterior y autorizó restaurar las exclusiones. El commit de `.gitignore` y este registro queda pendiente de aprobación.
+El desarrollador aprobó los dos commits de la revisión anterior y autorizó restaurar las exclusiones. Luego aprobó el commit de `.gitignore` y este registro.
 
 ## Commits realizados
 
 - `bfac9c1` — `docs(prompts): incluye el registro en los commits`
 - `a489c88` — `refactor(backend): mueve la aplicación a backend/app`
+- `fb67594` — `chore(git): actualiza las exclusiones del repositorio`
+
+## Seguimiento para publicar los commits
+
+```text
+realiza el git push
+```
+
+El desarrollador autorizó el push con este mensaje. El 11-12-2026 se publicaron los tres commits mediante `git push origin chore/project-setup`. Se verificó que la rama local y la remota apuntan a `fb67594`, sin commits pendientes entre ellas.

@@ -4,7 +4,7 @@
 
 - Fecha: 12-12-2026.
 - Rama de trabajo: `chore/base-architecture`.
-- Estado: implementación y validaciones completadas, commits pendientes de aprobación.
+- Estado: implementación validada y guardada en dos commits locales.
 
 ## Problema
 
@@ -121,12 +121,13 @@ Los primeros intentos de instalar dependencias fallaron por permisos de red y se
 
 ## Resultado obtenido
 
-El frontend se comunicó con FastAPI en el navegador y FastAPI se conectó a MySQL. Los cambios quedaron agrupados en dos propuestas, con la documentación de cada módulo y este registro en el último commit.
+El frontend se comunicó con FastAPI en el navegador y FastAPI se conectó a MySQL. Se crearon los dos commits aprobados, con la documentación de cada módulo y este registro en el commit de frontend. `git diff --cached --check` pasó en ambos grupos.
 
 ## Aprobaciones del desarrollador
 
-Pendientes para los dos commits propuestos.
+El desarrollador aprobó los dos commits propuestos al responder «ambos».
 
 ## Commits realizados
 
-Ninguno en esta tarea.
+- `213cd20` — `feat(backend): configura mysql y publica el estado de la api`
+- `1a77616` — `feat(frontend): agrega rutas y verifica la conexión con la api`
