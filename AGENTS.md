@@ -139,3 +139,12 @@ Cada registro debe incluir:
 - Informa los identificadores de los commits mediante la respuesta al desarrollador.
 - No modifiques el registro después del último commit únicamente para añadir identificadores o aprobaciones.
 - Al finalizar, ejecuta `git status --short` e informa si existen cambios pendientes.
+
+## Gestión de dependencias
+
+- Utiliza exclusivamente pnpm como gestor de paquetes del frontend.
+- No utilices npm ni yarn para instalar dependencias.
+- Mantén pnpm-lock.yaml bajo seguimiento de Git.
+- No generes package-lock.json ni yarn.lock.
+- Utiliza el entorno virtual del backend para gestionar las dependencias de Python.
+- Actualiza requirements.txt cuando se modifiquen las dependencias del backend.

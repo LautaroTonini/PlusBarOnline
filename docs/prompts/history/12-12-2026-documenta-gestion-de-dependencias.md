@@ -4,7 +4,7 @@
 
 - Fecha: 12-12-2026.
 - Rama de trabajo: `chore/base-architecture`.
-- Estado: limpieza local completada y actualización de los registros históricos aprobada.
+- Estado: limpieza local completada y registro final incluido en el último commit aprobado.
 
 ## Problema
 
@@ -49,4 +49,5 @@ El desarrollador indicó eliminar el lockfile de npm. Aprobó los dos commits pr
 
 ## Commits realizados
 
-- Este registro acompaña el commit `docs(prompts): actualiza los registros de tareas anteriores`.
+- `2b19f3c` — `docs(prompts): actualiza los registros de tareas anteriores`
+- Este registro acompaña el commit `docs(deps): define las reglas de gestión de dependencias`.
