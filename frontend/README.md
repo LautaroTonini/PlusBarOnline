@@ -1,16 +1,16 @@
-# React + Vite
+# Frontend de PlusBar Online
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Desde `frontend/`, instala las dependencias con pnpm e inicia Vite.
 
-Currently, two official plugins are available:
+```powershell
+pnpm install
+pnpm dev --strictPort
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Abre [PlusBar Online](http://localhost:5173). La pantalla inicial comprueba el estado de `/api/health` y muestra si puede comunicarse con el backend. Inicia FastAPI siguiendo la [guía del backend](../backend/README.md).
 
-## React Compiler
+El frontend usa `http://127.0.0.1:8000` por defecto. Para usar otra URL, copia `.env.example` a `.env` y ajusta `VITE_API_URL` antes de iniciar Vite o generar el build. Si cambia el origen desde el que se sirve el frontend, actualiza `CORS_ORIGINS` en el backend.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+React Router define la ruta inicial y una pantalla para rutas desconocidas. Si publicas el build como archivos estáticos, configura el servidor para que las rutas del frontend que no sean archivos sirvan `index.html`.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Ejecuta `pnpm lint` y `pnpm build` para validar cambios.
