@@ -129,3 +129,13 @@ Cada registro debe incluir:
 - No consideres una tarea finalizada hasta completar su registro.
 - No crees registros nuevos para operaciones automaticas de modificacion o guardado de registro de prompts
 - No modifiques registros si la operacion es unicamente realizar un git push
+
+### Finalización del registro de prompts
+
+- Cada commit debe incluir el registro del prompt correspondiente a los cambios que contiene.
+- Si una tarea requiere múltiples commits, incluye y actualiza el mismo registro progresivamente en cada commit.
+- Registra la aprobación del desarrollador antes de preparar y ejecutar el commit.
+- No es obligatorio registrar el identificador del propio commit.
+- Informa los identificadores de los commits mediante la respuesta al desarrollador.
+- No modifiques el registro después del último commit únicamente para añadir identificadores o aprobaciones.
+- Al finalizar, ejecuta `git status --short` e informa si existen cambios pendientes.

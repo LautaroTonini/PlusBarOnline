@@ -4,7 +4,7 @@
 
 - Fecha: 12-12-2026.
 - Rama de trabajo: `chore/base-architecture`.
-- Estado: registros históricos guardados, segundo commit de documentación.
+- Estado: registro final de la tarea, incluido en el último commit aprobado.
 
 ## Problema
 
@@ -58,4 +58,5 @@ El desarrollador aprobó los tres commits propuestos al responder «Los 3».
 ## Commits realizados
 
 - `0f7074a` — `docs(prompts): incorpora los registros de configuración inicial`
-- Este registro acompaña el commit `docs: agrega el archivo de informe de entrega`.
+- `86fe445` — `docs: agrega el archivo de informe de entrega`
+- Este registro acompaña el commit `docs(prompts): define cómo finalizar el registro de cada commit`.
