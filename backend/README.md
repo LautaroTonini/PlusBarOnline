@@ -34,3 +34,13 @@ Las pruebas usan una base SQLite en memoria y aplican la migración antes de com
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest
 ```
+
+## Registro de usuarios en desarrollo
+
+Aplica primero la migración de `users`. En el archivo `.env` local, configura `APP_ENVIRONMENT=development` y reinicia el servidor. Abre [Swagger UI](http://127.0.0.1:8000/docs) y busca `POST /api/v1/auth/register` en **Autenticación**. La configuración predeterminada `APP_ENVIRONMENT=production` deshabilita el registro hasta que se implemente la validación de mayoría de edad.
+
+La solicitud JSON requiere `first_name`, `last_name`, `email`, `password` y `birth_date` en formato `AAAA-MM-DD`. El correo se guarda en minúsculas y sin espacios exteriores. La contraseña debe tener entre 15 y 128 caracteres y se almacena como un hash Argon2id. Las frases con espacios son válidas.
+
+- `201 Created` devuelve el usuario creado y sus marcas de tiempo. La respuesta excluye la contraseña y su hash.
+- `409 Conflict` indica que el correo ya está registrado.
+- `422 Unprocessable Content` identifica los campos inválidos sin devolver los valores enviados.

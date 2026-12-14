@@ -1,11 +1,16 @@
 from fastapi import APIRouter
 
+from .auth import registration_router
 from .health import health_router, readiness_router
 
 
-api_router = APIRouter(prefix="/api")
-v1_router = APIRouter(prefix="/v1")
+def create_api_router(registration_enabled: bool) -> APIRouter:
+    api_router = APIRouter(prefix="/api")
+    v1_router = APIRouter(prefix="/v1")
 
-api_router.include_router(health_router)
-v1_router.include_router(readiness_router)
-api_router.include_router(v1_router)
+    api_router.include_router(health_router)
+    v1_router.include_router(readiness_router)
+    if registration_enabled:
+        v1_router.include_router(registration_router)
+    api_router.include_router(v1_router)
+    return api_router

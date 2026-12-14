@@ -1,5 +1,7 @@
+from collections.abc import Iterator
+
 from sqlalchemy import URL, create_engine
-from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.orm import DeclarativeBase, Session
 
 from .config import settings
 
@@ -22,3 +24,8 @@ engine = create_engine(
     pool_recycle=1800,
     connect_args={"connect_timeout": 3},
 )
+
+
+def get_session() -> Iterator[Session]:
+    with Session(engine, expire_on_commit=False) as session:
+        yield session
