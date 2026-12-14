@@ -135,9 +135,9 @@ La implementación cubre el registro, la unicidad del correo, el inicio y cierre
 ## Aprobaciones del desarrollador
 
 - El 14-12-2026, el desarrollador autorizó el commit de backend con la respuesta «Si».
-- El commit de frontend está pendiente de aprobación explícita.
+- El 14-12-2026, el desarrollador autorizó el commit de frontend con la respuesta «Si».
 
 ## Commits realizados
 
 - Backend: `feat(backend): agrega edición de perfil y gestión de direcciones`.
-- Propuesto para frontend: `feat(frontend): integra la gestión de cuenta de la hu01`.
+- Frontend: `feat(frontend): integra la gestión de cuenta de la hu01`.

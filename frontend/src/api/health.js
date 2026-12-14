@@ -1,9 +1,9 @@
-const apiUrl = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '')
+import { request } from './client.js'
 
 export async function checkBackendHealth(signal) {
-  const response = await fetch(`${apiUrl}/api/health`, { signal, cache: 'no-store' })
+  const response = await request('/api/health', { signal })
 
-  if (!response.ok || (await response.json()).status !== 'ok') {
+  if (response.status !== 'ok') {
     throw new Error('El backend no respondió correctamente')
   }
 }

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { checkBackendHealth } from '../api/health.js'
+import { useAuth } from '../auth/context.js'
 
 const messages = {
   checking: 'Comprobando la conexión…',
@@ -8,6 +10,7 @@ const messages = {
 }
 
 export default function HomePage() {
+  const { user } = useAuth()
   const [status, setStatus] = useState('checking')
 
   useEffect(() => {
@@ -26,12 +29,16 @@ export default function HomePage() {
   }, [])
 
   return (
-    <>
-      <h1>PlusBar Online</h1>
-      <section aria-labelledby="backend-status-title">
-        <h2 id="backend-status-title">Estado del backend</h2>
-        <p role="status">{messages[status]}</p>
-      </section>
-    </>
+    <section className="welcome panel" aria-labelledby="welcome-title">
+      <h1 id="welcome-title">Tu cuenta en<br />PlusBar Online</h1>
+      <p>Consultá tus datos personales y administrá tus direcciones.</p>
+      <div className="actions">
+        {user ? <Link to="/cuenta" className="button primary">Ir a mi cuenta</Link> : <>
+          <Link to="/registro" className="button primary">Crear cuenta</Link>
+          <Link to="/ingresar" className="button secondary">Iniciar sesión</Link>
+        </>}
+      </div>
+      <p className="service-status" role="status"><span className={status} aria-hidden="true" />{messages[status]}</p>
+    </section>
   )
 }

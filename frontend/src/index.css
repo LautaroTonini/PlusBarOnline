@@ -1,9 +1,24 @@
 :root {
-  font-family: system-ui, sans-serif;
+  font-family: 'DM Sans', system-ui, sans-serif;
   line-height: 1.5;
-  color-scheme: light dark;
+  color-scheme: light;
+  --surface: #fffdf9;
+  --text: #2d241e;
+  --muted: #655951;
+  --line: #e3d8ce;
+  --accent: #a13d25;
+  --accent-hover: #863019;
+  color: var(--text);
+  background: #f6f1eb;
 }
 
-body {
-  margin: 0;
-}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--accent-hover); }
+input, button { font: inherit; }
+h1, h2, h3, p { margin: 0; }
+h1, h2 { line-height: 1.1; letter-spacing: -.045em; margin-bottom: .65rem; }
+h1 { font-size: clamp(2.15rem, 6vw, 3.6rem); }
+h2 { font-size: clamp(1.45rem, 4vw, 2rem); }
+h3 { font-size: 1.05rem; }
+:focus-visible { outline: 2px solid #87411f; outline-offset: 3px; }
