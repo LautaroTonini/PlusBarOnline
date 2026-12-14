@@ -16,3 +16,21 @@ Para conectar MySQL, crea el esquema y un usuario con acceso a ese esquema. Comp
 - [Documentación interactiva](http://127.0.0.1:8000/docs) describe las rutas de la API.
 
 Para servir el frontend desde otro origen, ajusta `CORS_ORIGINS` con una lista JSON de los orígenes exactos permitidos, con esquema y puerto cuando corresponda.
+
+## Migraciones y pruebas
+
+Desde `backend/`, aplica las migraciones al esquema MySQL configurado y consulta la revisión instalada.
+
+```powershell
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m alembic current
+```
+
+La migración inicial crea `users` con un correo único por usuario. El modelo recibe el hash en `password_hash` y SQLAlchemy actualiza `updated_at` al modificar el registro.
+
+Las pruebas usan una base SQLite en memoria y aplican la migración antes de comprobar el modelo.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest
+```
