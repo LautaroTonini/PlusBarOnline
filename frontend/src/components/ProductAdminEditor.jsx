@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { adminProductsPath, productPayload, promotionPayload, stockPayload } from '../api/productAdmin.js'
+import { adminProductsPath, productPayload, promotionFormDefaults, promotionPayload, stockPayload } from '../api/productAdmin.js'
 import { useAuth } from '../auth/context.js'
 import Feedback from './Feedback.jsx'
 import FormFields from './FormFields.jsx'
@@ -15,18 +15,19 @@ const initialStock = { name: 'stock', label: 'Stock inicial', type: 'number', mi
 const stockFields = [{ name: 'quantity', label: 'Cantidad', type: 'number', min: '1', max: '2147483647', step: '1' }]
 const promotionFields = [
   { name: 'discount_percent', label: 'Descuento (%)', type: 'number', min: '1', max: '100', step: '1' },
-  { name: 'starts_at', label: 'Inicio (hora local)', type: 'datetime-local' },
-  { name: 'ends_at', label: 'Fin (hora local)', type: 'datetime-local' },
+  { name: 'starts_at', label: 'Inicio (hora local)', type: 'datetime-local', step: '1' },
+  { name: 'ends_at', label: 'Fin (hora local)', type: 'datetime-local', step: '1' },
 ]
 const labels = {
   create: { title: 'Nuevo producto', action: 'Crear producto', message: 'Producto registrado.' },
   edit: { title: 'Editar producto', action: 'Guardar cambios', message: 'Producto actualizado.' },
   stock: { title: 'Ajustar stock', action: 'Registrar ajuste', message: 'Stock actualizado.' },
   promotion: { title: 'Nueva promoción', action: 'Crear promoción', message: 'Promoción registrada.' },
+  editPromotion: { title: 'Editar promoción', action: 'Guardar promoción', message: 'Promoción actualizada.' },
 }
 const dateFormat = new Intl.DateTimeFormat('es-AR', { dateStyle: 'short', timeStyle: 'short' })
 
-function Promotions({ productId }) {
+function Promotions({ productId, onEdit }) {
   const { authenticatedRequest } = useAuth()
   const [promotions, setPromotions] = useState(null)
   const [error, setError] = useState('')
@@ -51,6 +52,8 @@ function Promotions({ productId }) {
     {!!promotions?.length && <ul className="admin-promotion-list">
       {promotions.map((promotion) => <li key={promotion.id}>
         <strong>{promotion.discount_percent}%</strong> · {dateFormat.format(new Date(promotion.starts_at))} a {dateFormat.format(new Date(promotion.ends_at))}
+        {' '}
+        <button type="button" className="button secondary" onClick={() => onEdit(promotion)}>Editar promoción</button>
       </li>)}
     </ul>}
   </section>
@@ -84,7 +87,8 @@ export default function ProductAdminEditor({ mode, product, onCancel, onSaved })
   const { authenticatedRequest } = useAuth()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const labelsForMode = labels[mode]
+  const [promotion, setPromotion] = useState(null)
+  const labelsForMode = labels[promotion ? 'editPromotion' : mode]
 
   async function save(event) {
     event.preventDefault()
@@ -96,7 +100,10 @@ export default function ProductAdminEditor({ mode, product, onCancel, onSaved })
       if (mode === 'stock') {
         await authenticatedRequest(`${productPath}/stock-adjustments`, { method: 'POST', data: stockPayload(fields) })
       } else if (mode === 'promotion') {
-        await authenticatedRequest(`${productPath}/promotions`, { method: 'POST', data: promotionPayload(fields) })
+        const promotionsPath = `${productPath}/promotions`
+        await authenticatedRequest(promotion ? `${promotionsPath}/${promotion.id}` : promotionsPath, {
+          method: promotion ? 'PUT' : 'POST', data: promotionPayload(fields),
+        })
       } else {
         const method = mode === 'create' ? 'POST' : 'PUT'
         await authenticatedRequest(productPath, { method, data: productPayload(fields, mode === 'create') })
@@ -124,8 +131,9 @@ export default function ProductAdminEditor({ mode, product, onCancel, onSaved })
         <FormFields fields={stockFields} />
       </>}
       {mode === 'promotion' && <>
-        <FormFields fields={promotionFields} />
-        <Promotions productId={product.id} />
+        <FormFields key={promotion?.id ?? 'new'} fields={promotionFields}
+          defaults={promotion ? promotionFormDefaults(promotion) : undefined} />
+        {!promotion && <Promotions productId={product.id} onEdit={(item) => { setError(''); setPromotion(item) }} />}
       </>}
       {(mode === 'create' || mode === 'edit') && <MetadataFields creating={mode === 'create'} product={product} />}
       <div className="actions">

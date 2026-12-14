@@ -55,3 +55,10 @@ Si migras desde la configuración antigua del asistente, reemplaza
 de Gemini. Usa una clave emitida para Gemini por Google AI Studio.
 
 Consulta la [arquitectura, límites y fallback de PlusTender](docs/hu05-chatbot.md).
+
+## Pruebas de extremo a extremo
+
+Playwright ejecuta las cinco historias contra el frontend compilado, la API real
+y una base MySQL exclusiva de pruebas. La matriz cubre Chromium, Firefox y WebKit
+en escritorio, tablet y móvil. Gemini usa un SDK simulado en el servidor de
+pruebas. Consulta [cómo ejecutar la suite y qué cubre](docs/e2e.md).

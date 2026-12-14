@@ -12,7 +12,7 @@ from app.models import User
 
 
 def register_account(client, email):
-    credentials = {"email": email, "password": token_urlsafe(24)}
+    credentials = {"email": email, "password": token_urlsafe(24) + "Aa!"}
     created = client.post("/api/v1/auth/register", json={
         **credentials, "first_name": "María", "last_name": "Paz", "birth_date": "1995-08-17",
     })

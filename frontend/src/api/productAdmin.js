@@ -23,6 +23,19 @@ export function stockPayload(fields) {
   return { delta: fields.movement === 'reduction' ? -quantity : quantity }
 }
 
+function localDateTime(value) {
+  const date = new Date(value)
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 19)
+}
+
+export function promotionFormDefaults(promotion) {
+  return {
+    discount_percent: promotion.discount_percent,
+    starts_at: localDateTime(promotion.starts_at),
+    ends_at: localDateTime(promotion.ends_at),
+  }
+}
+
 export function promotionPayload(fields) {
   const startsAt = new Date(fields.starts_at)
   const endsAt = new Date(fields.ends_at)

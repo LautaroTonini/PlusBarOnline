@@ -26,7 +26,12 @@ La documentación interactiva está en `/docs`, bajo **Administración de produc
 | POST | `/{product_id}/stock-adjustments` | Aplica un ajuste entero `delta` |
 | GET | `/{product_id}/promotions` | Consulta promociones con `limit` y `offset` |
 | POST | `/{product_id}/promotions` | Registra `discount_percent`, `starts_at` y `ends_at` |
+| PUT | `/{product_id}/promotions/{promotion_id}` | Modifica el descuento y la vigencia de una promoción del producto |
 
 Una URL de imagen `http` o `https` representa una imagen hospedada. El inventario se ajusta con un incremento o una reducción sobre las unidades actuales. La actualización de la ficha comercial conserva el stock actual y el servidor rechaza con `409` un movimiento que produciría un valor negativo o fuera del rango de la columna. Una imagen se deja vacía para retirar el enlace existente.
 
 El descuento es un porcentaje entero de 1 a 100. Las fechas de vigencia se envían con zona horaria y se guardan como UTC con precisión de segundos. El fin debe ser posterior al inicio. El catálogo aplica la promoción desde el inicio inclusive hasta el fin exclusivo y utiliza el mayor descuento cuando coinciden varias promociones vigentes.
+
+En **Promociones**, el botón **Editar promoción** abre los datos guardados de la
+promoción seleccionada. Al guardar, el catálogo refleja el nuevo descuento y su
+período. La API devuelve `404` si la promoción indicada pertenece a otro producto.

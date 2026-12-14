@@ -86,8 +86,10 @@ def test_cart_is_private_and_quantities_are_validated(shop):
     assert client.delete(item_url, headers=headers["customer"]).json()["items"] == []
 
 
-def test_checkout_reprices_replays_safely_and_preserves_order_snapshot(shop, api_engine):
+def test_checkout_reprices_replays_safely_and_preserves_order_snapshot(shop, api_engine, monkeypatch):
     client, ids, headers = shop
+    creation_time = utc_now().replace(microsecond=123456)
+    monkeypatch.setattr("app.services.orders.utc_now", lambda: creation_time)
     assert put_product(shop).status_code == 200
     with Session(api_engine) as session:
         session.get(Product, ids["product"]).price = Decimal("20.00")
@@ -101,10 +103,11 @@ def test_checkout_reprices_replays_safely_and_preserves_order_snapshot(shop, api
     assert order["payment_method"] == "bank_transfer"
     assert order["payment_status"] == "pending"
     assert order["status"] == "pending"
+    assert order["created_at"] == creation_time.replace(microsecond=0).isoformat()
     assert order["delivery_address"]["number"] == "42"
     assert "user_id" not in order and "idempotency_key" not in order
     assert client.get(CART, headers=headers["customer"]).json()["items"] == []
-    assert client.post(ORDERS, json=body, headers=headers["customer"]).json()["id"] == order["id"]
+    assert client.post(ORDERS, json=body, headers=headers["customer"]).json() == order
     assert client.post(ORDERS, json={**body, "payment_method": "cash"}, headers=headers["customer"]).status_code == 409
     assert client.post(ORDERS, json=checkout_data(), headers=headers["customer"]).status_code == 409
     with Session(api_engine) as session:
