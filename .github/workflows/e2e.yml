@@ -1,0 +1,78 @@
+name: PlusBar E2E
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      E2E_MYSQL_PORT: '33306'
+      E2E_MYSQL_PASSWORD: ${{ secrets.E2E_MYSQL_PASSWORD || format('isolated-{0}-{1}', github.run_id, github.run_attempt) }}
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+          MYSQL_DATABASE: plusbar_e2e
+          MYSQL_USER: plusbar_e2e
+          MYSQL_PASSWORD: ${{ secrets.E2E_MYSQL_PASSWORD || format('isolated-{0}-{1}', github.run_id, github.run_attempt) }}
+        ports:
+          - 33306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '12.29.0'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Probar backend
+        working-directory: backend
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements-dev.txt
+          .venv/bin/python -m compileall app
+          .venv/bin/python -m pytest
+      - name: Probar frontend
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm lint
+          pnpm test
+          pnpm build
+      - name: Ejecutar Playwright
+        working-directory: frontend
+        run: |
+          pnpm exec playwright install --with-deps chromium firefox webkit
+          pnpm test:e2e
+      - name: Publicar informes de Playwright
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright
+          path: |
+            build/playwright-report/
+            build/playwright-results/
+            build/playwright-results.json
+          if-no-files-found: ignore
+          retention-days: 14
