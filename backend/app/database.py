@@ -1,6 +1,11 @@
 from sqlalchemy import URL, create_engine
+from sqlalchemy.orm import DeclarativeBase
 
 from .config import settings
+
+
+class Base(DeclarativeBase):
+    pass
 
 
 engine = create_engine(
