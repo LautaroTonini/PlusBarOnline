@@ -1,0 +1,113 @@
+.checkout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.checkout-grid .address-list {
+  margin-top: 0;
+}
+
+.order-card {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  overflow-wrap: anywhere;
+}
+
+.order-card h2 {
+  font-size: 1.2rem;
+}
+
+.order-card details {
+  margin-top: .7rem;
+}
+
+.order-card summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.order-products {
+  margin-block: .6rem;
+}
+
+.order-chip {
+  background: #fbede4;
+  color: #88331f;
+  padding: .25rem .55rem;
+  border-radius: .55rem;
+}
+
+.checkout-inline {
+  display: flex;
+  align-items: flex-end;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin-top: .75rem;
+}
+
+.checkout-inline input {
+  width: 5rem;
+}
+
+.checkout-fields {
+  display: grid;
+  gap: .75rem;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.checkout-grid select, .checkout-inline select {
+  width: 100%;
+  min-height: 2.7rem;
+  min-width: 0;
+  padding: .55rem .75rem;
+  color: var(--text);
+  border: 1px solid #bdb3a9;
+  border-radius: .55rem;
+  background: #fffcf9;
+  font: inherit;
+  font-weight: 400;
+}
+
+.checkout-note {
+  font-size: .9rem;
+  margin-block: 1rem;
+}
+
+.order-totals {
+  display: grid;
+  gap: .4rem;
+  margin-block: .75rem 1rem;
+}
+
+.order-totals div {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+.order-totals div:last-child {
+  font-weight: 750;
+  border-top: 1px solid var(--line);
+  padding-top: .4rem;
+}
+
+.order-totals dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.order-pages {
+  margin-top: 1rem;
+}
+
+@media (max-width: 45rem) {
+  .checkout-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

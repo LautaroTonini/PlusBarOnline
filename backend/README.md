@@ -19,6 +19,12 @@ Para servir el frontend desde otro origen, ajusta `CORS_ORIGINS` con una lista J
 
 ## Migraciones y pruebas
 
+Desde `backend/`, usa el entorno virtual para ejecutar `python -m app.seed`. El comando lee `backend/.env`, crea el esquema configurado con `utf8mb4` si hace falta, ejecuta Alembic hasta `head` y verifica el esquema resultante. En un esquema existente conserva los datos y su codificación. La cuenta MySQL necesita permiso `CREATE` para crear un esquema nuevo y permisos de migración sobre el esquema de la aplicación.
+
+```powershell
+.\.venv\Scripts\python.exe -m app.seed
+```
+
 Desde `backend/`, aplica las migraciones al esquema MySQL configurado y consulta la revisión instalada.
 
 ```powershell

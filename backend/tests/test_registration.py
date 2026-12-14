@@ -85,13 +85,14 @@ def test_registers_user_with_normalized_email_and_argon2id(client, api_engine, r
     assert response.status_code == 201
     data = response.json()
     assert set(data) == {
-        "id", "first_name", "last_name", "email", "birth_date", "is_active", "created_at", "updated_at"
+        "id", "first_name", "last_name", "email", "birth_date", "is_active", "is_admin", "created_at", "updated_at"
     }
     assert data["first_name"] == "Inés"
     assert data["last_name"] == "Pérez"
     assert data["email"] == "ines@example.com"
     assert data["birth_date"] == registration_data["birth_date"]
     assert data["is_active"] is True
+    assert data["is_admin"] is False
 
     with Session(api_engine) as session:
         user = session.get(User, data["id"])
