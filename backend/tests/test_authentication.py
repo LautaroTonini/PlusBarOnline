@@ -32,7 +32,7 @@ def client(api_engine, auth_config):
 
 @pytest.fixture
 def credentials():
-    return {"email": "  Ines@EXAMPLE.COM  ", "password": token_urlsafe(24)}
+    return {"email": "  Ines@EXAMPLE.COM  ", "password": f"Ax!{token_urlsafe(24)}"}
 
 
 @pytest.fixture

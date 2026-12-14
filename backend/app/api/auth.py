@@ -52,6 +52,7 @@ class AuthRoute(APIRoute):
 
 auth_router = APIRouter(prefix="/auth", tags=["Autenticación"], route_class=AuthRoute)
 registration_router = APIRouter(prefix="/auth", tags=["Autenticación"], route_class=AuthRoute)
+disabled_registration_router = APIRouter(prefix="/auth")
 
 
 def birth_date_error(error: InvalidBirthDate) -> RequestValidationError:
@@ -64,6 +65,14 @@ def email_conflict() -> HTTPException:
     return HTTPException(
         status_code=status.HTTP_409_CONFLICT,
         detail="El correo electrónico ya está registrado",
+    )
+
+
+@disabled_registration_router.post("/register", include_in_schema=False)
+def registration_disabled() -> None:
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="El registro no está habilitado en este entorno.",
     )
 
 
@@ -159,7 +168,7 @@ def register(
 ) -> User:
     """Crea una cuenta para una persona de 18 años cumplidos o más.
 
-    Requiere un correo único y una contraseña de 15 a 128 caracteres.
+    Requiere un correo único y una contraseña de 8 a 128 caracteres, con una letra y un símbolo o signo de puntuación.
     """
     try:
         return register_user(request, UserRepository(session))
