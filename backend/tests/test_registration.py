@@ -1,16 +1,10 @@
 from datetime import date
-from pathlib import Path
 
 import pytest
-from alembic import command
-from alembic.config import Config
 from argon2 import PasswordHasher
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, func, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
-
-from app import database
 from app.config import Settings
 from app.main import create_app
 from app.models import User
@@ -22,21 +16,7 @@ REGISTER_PATH = "/api/v1/auth/register"
 
 
 @pytest.fixture
-def registration_engine(monkeypatch):
-    engine = create_engine(
-        "sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}
-    )
-    monkeypatch.setattr(database, "engine", engine)
-    config = Config(Path(__file__).resolve().parents[1] / "alembic.ini")
-    try:
-        command.upgrade(config, "head")
-        yield engine
-    finally:
-        engine.dispose()
-
-
-@pytest.fixture
-def client(registration_engine):
+def client(api_engine):
     with TestClient(create_app(Settings(app_environment="development"))) as client:
         yield client
 
@@ -63,7 +43,7 @@ def registration_date(monkeypatch):
 
 
 def test_registers_user_on_their_eighteenth_birthday(
-    client, registration_engine, registration_data, registration_date
+    client, api_engine, registration_data, registration_date
 ):
     registration_data["birth_date"] = "2008-12-14"
 
@@ -71,7 +51,7 @@ def test_registers_user_on_their_eighteenth_birthday(
 
     assert response.status_code == 201
     assert response.json()["birth_date"] == "2008-12-14"
-    with Session(registration_engine) as session:
+    with Session(api_engine) as session:
         user = session.get(User, response.json()["id"])
         assert user.birth_date == date(2008, 12, 14)
 
@@ -84,7 +64,7 @@ def test_registers_user_on_their_eighteenth_birthday(
     ],
 )
 def test_rejects_ineligible_birth_dates_without_persisting_users(
-    client, registration_engine, registration_data, registration_date, birth_date, message
+    client, api_engine, registration_data, registration_date, birth_date, message
 ):
     registration_data["birth_date"] = birth_date
 
@@ -94,11 +74,11 @@ def test_rejects_ineligible_birth_dates_without_persisting_users(
     assert response.json() == {
         "detail": [{"loc": ["body", "birth_date"], "msg": message, "type": "value_error"}]
     }
-    with Session(registration_engine) as session:
+    with Session(api_engine) as session:
         assert session.scalar(select(func.count()).select_from(User)) == 0
 
 
-def test_registers_user_with_normalized_email_and_argon2id(client, registration_engine, registration_data):
+def test_registers_user_with_normalized_email_and_argon2id(client, api_engine, registration_data):
     response = client.post(REGISTER_PATH, json=registration_data)
 
     assert response.status_code == 201
@@ -112,7 +92,7 @@ def test_registers_user_with_normalized_email_and_argon2id(client, registration_
     assert data["birth_date"] == registration_data["birth_date"]
     assert data["is_active"] is True
 
-    with Session(registration_engine) as session:
+    with Session(api_engine) as session:
         user = session.get(User, data["id"])
         assert user.email == "ines@example.com"
         assert user.birth_date == date(1996, 5, 20)
@@ -121,7 +101,7 @@ def test_registers_user_with_normalized_email_and_argon2id(client, registration_
         assert user.password_hash not in response.text
 
 
-def test_rejects_same_normalized_email(client, registration_engine, registration_data):
+def test_rejects_same_normalized_email(client, api_engine, registration_data):
     assert client.post(REGISTER_PATH, json=registration_data).status_code == 201
     registration_data["email"] = "INES@example.COM"
 
@@ -129,12 +109,12 @@ def test_rejects_same_normalized_email(client, registration_engine, registration
 
     assert response.status_code == 409
     assert response.json() == {"detail": "El correo electrónico ya está registrado"}
-    with Session(registration_engine) as session:
+    with Session(api_engine) as session:
         assert session.scalar(select(func.count()).select_from(User)) == 1
 
 
 def test_handles_unique_constraint_if_email_lookup_misses_duplicate(
-    client, registration_engine, registration_data, monkeypatch
+    client, api_engine, registration_data, monkeypatch
 ):
     assert client.post(REGISTER_PATH, json=registration_data).status_code == 201
     original_email_exists = UserRepository.email_exists
@@ -151,7 +131,7 @@ def test_handles_unique_constraint_if_email_lookup_misses_duplicate(
 
     registration_data["email"] = "ana@example.com"
     assert client.post(REGISTER_PATH, json=registration_data).status_code == 201
-    with Session(registration_engine) as session:
+    with Session(api_engine) as session:
         assert session.scalar(select(func.count()).select_from(User)) == 2
 
 

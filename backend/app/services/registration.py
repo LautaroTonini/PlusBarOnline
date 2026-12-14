@@ -1,14 +1,10 @@
 from datetime import date
 
-from argon2 import PasswordHasher
-
 from ..models import User
 from ..repositories.users import EmailAlreadyRegistered, UserRepository
 from ..schemas.registration import RegistrationRequest
 from .age import InvalidBirthDate, calculate_age
-
-
-password_hasher = PasswordHasher()
+from .passwords import password_hasher
 
 
 def register_user(request: RegistrationRequest, users: UserRepository) -> User:

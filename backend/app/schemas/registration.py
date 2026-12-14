@@ -1,15 +1,15 @@
-from datetime import date, datetime
+from datetime import date
 from typing import Annotated, Literal
 
 from pydantic import (
     BaseModel,
-    ConfigDict,
-    EmailStr,
     Field,
     SecretStr,
     StringConstraints,
     field_validator,
 )
+
+from .users import NormalizedEmail, UserResponse
 
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
@@ -18,7 +18,7 @@ Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max
 class RegistrationRequest(BaseModel):
     first_name: Name
     last_name: Name
-    email: Annotated[EmailStr, Field(max_length=254)]
+    email: NormalizedEmail
     password: Annotated[SecretStr, Field(min_length=15, max_length=128)]
     birth_date: Annotated[
         date,
@@ -27,15 +27,6 @@ class RegistrationRequest(BaseModel):
             description="Fecha de nacimiento en formato AAAA-MM-DD. Debes tener 18 años cumplidos.",
         ),
     ]
-
-    @field_validator("email", mode="before")
-    @classmethod
-    def normalize_email(cls, value: object) -> object:
-        if isinstance(value, str):
-            if "<" in value or ">" in value:
-                raise ValueError("Ingresa solo la dirección de correo electrónico")
-            return value.strip().lower()
-        return value
 
     @field_validator("password")
     @classmethod
@@ -62,17 +53,8 @@ class RegistrationRequest(BaseModel):
         return birth_date
 
 
-class RegistrationResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    first_name: str
-    last_name: str
-    email: EmailStr
-    birth_date: date
-    is_active: bool
-    created_at: datetime
-    updated_at: datetime
+class RegistrationResponse(UserResponse):
+    pass
 
 
 class RegistrationConflict(BaseModel):
