@@ -46,3 +46,17 @@ El registro requiere 18 años cumplidos y acepta a quien cumple 18 el día de la
 - `201 Created` devuelve el usuario creado y sus marcas de tiempo. La respuesta excluye la contraseña y su hash.
 - `409 Conflict` indica que el correo ya está registrado.
 - `422 Unprocessable Content` identifica los campos inválidos sin devolver los valores enviados. Para una fecha futura o una edad inferior a 18 años, identifica `birth_date` y explica el motivo del rechazo.
+
+## Inicio de sesión y autenticación
+
+Configura `JWT_SECRET_KEY` con una clave aleatoria de al menos 32 bytes, distinta para cada entorno. Deja la clave fuera del repositorio y configura `JWT_ACCESS_TOKEN_MINUTES` para ajustar la vigencia del token. El valor predeterminado es de 30 minutos. Si la clave está vacía, el login devuelve `503` y la comprobación de salud sigue disponible. Para generar una clave local, ejecuta este comando y guarda su resultado en `.env`.
+
+```powershell
+.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+1. Abre [Swagger UI](http://127.0.0.1:8000/docs) y envía `email` y `password` como JSON a `POST /api/v1/auth/login`. Una cuenta activa con credenciales válidas recibe `200` con `access_token`, `token_type` y `expires_in` en segundos.
+2. Copia `access_token` en **Authorize** bajo **BearerAuth**, o envíalo en el encabezado `Authorization: Bearer <token>`.
+3. Ejecuta `GET /api/v1/auth/me` para obtener el perfil de la cuenta activa. El backend vuelve a comprobar el estado de la cuenta en cada solicitud protegida.
+
+El login devuelve el mismo `401` para correos inexistentes, contraseñas incorrectas y cuentas inactivas. `/me` devuelve `401` cuando falta el token, es inválido o expiró, o cuando la cuenta ya no está activa. Los JWT contienen solo el identificador interno del usuario, emisor, audiencia, emisión y vencimiento. Usa HTTPS al enviar credenciales y tokens fuera del entorno local. [Guía de autenticación de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) · [Documentación de PyJWT](https://pyjwt.readthedocs.io/en/stable/api.html)

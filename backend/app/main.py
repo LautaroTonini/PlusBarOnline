@@ -8,10 +8,12 @@ from .config import Settings, settings
 def create_app(config: Settings = settings) -> FastAPI:
     registration_enabled = config.app_environment == "development"
     app = FastAPI(title="PlusBar Online")
+    app.state.config = config
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.cors_origins,
-        allow_methods=["GET", "POST"] if registration_enabled else ["GET"],
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization"],
     )
     app.include_router(create_api_router(registration_enabled))
     return app

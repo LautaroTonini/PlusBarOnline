@@ -17,6 +17,12 @@ class UserRepository:
         user_id = self.session.scalar(select(User.id).where(User.email == email))
         return user_id is not None
 
+    def get_by_email(self, email: str) -> User | None:
+        return self.session.scalar(select(User).where(User.email == email))
+
+    def get_by_id(self, user_id: int) -> User | None:
+        return self.session.get(User, user_id)
+
     def create(self, user: User) -> User:
         email = user.email
         self.session.add(user)

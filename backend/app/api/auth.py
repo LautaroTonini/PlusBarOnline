@@ -1,4 +1,5 @@
 from collections.abc import Awaitable, Callable
+from datetime import timedelta
 from http import HTTPStatus
 from typing import Annotated
 
@@ -8,20 +9,26 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
 
+from ..config import Settings
 from ..database import get_session
 from ..models import User
 from ..repositories.users import EmailAlreadyRegistered, UserRepository
+from ..schemas.authentication import AccessTokenResponse, LoginRequest
 from ..schemas.registration import (
     RegistrationConflict,
     RegistrationRequest,
     RegistrationResponse,
     RegistrationValidationError,
 )
+from ..schemas.users import UserResponse
 from ..services.age import InvalidBirthDate
+from ..services.authentication import InvalidCredentials, authenticate_user
 from ..services.registration import register_user
+from ..services.tokens import create_access_token
+from .dependencies import get_current_user, require_auth_config, unauthorized
 
 
-class RegistrationRoute(APIRoute):
+class AuthRoute(APIRoute):
     def get_route_handler(self) -> Callable[[Request], Awaitable[Response]]:
         route_handler = super().get_route_handler()
 
@@ -42,7 +49,54 @@ class RegistrationRoute(APIRoute):
         return handle
 
 
-registration_router = APIRouter(prefix="/auth", tags=["Autenticación"], route_class=RegistrationRoute)
+auth_router = APIRouter(prefix="/auth", tags=["Autenticación"], route_class=AuthRoute)
+registration_router = APIRouter(prefix="/auth", tags=["Autenticación"], route_class=AuthRoute)
+
+
+@auth_router.post(
+    "/login",
+    summary="Iniciar sesión",
+    response_description="Token JWT de acceso",
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"description": "Correo o contraseña incorrectos"},
+        HTTPStatus.UNPROCESSABLE_ENTITY: {
+            "model": RegistrationValidationError,
+            "description": "Datos de inicio de sesión inválidos",
+        },
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"description": "Autenticación sin configurar"},
+    },
+)
+def login(
+    request: LoginRequest,
+    response: Response,
+    session: Annotated[Session, Depends(get_session)],
+    config: Annotated[Settings, Depends(require_auth_config)],
+) -> AccessTokenResponse:
+    """Valida las credenciales de una cuenta activa y emite un token Bearer."""
+    try:
+        user = authenticate_user(request, UserRepository(session))
+    except InvalidCredentials:
+        raise unauthorized("Correo o contraseña incorrectos") from None
+
+    duration = timedelta(minutes=config.jwt_access_token_minutes)
+    token = create_access_token(user.id, config.jwt_secret_key.get_secret_value(), duration)
+    response.headers["Cache-Control"] = "no-store"
+    return AccessTokenResponse(access_token=token, expires_in=int(duration.total_seconds()))
+
+
+@auth_router.get(
+    "/me",
+    summary="Consultar el usuario autenticado",
+    response_model=UserResponse,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"description": "Token inválido, expirado o usuario inactivo"},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"description": "Autenticación sin configurar"},
+    },
+)
+def me(response: Response, user: Annotated[User, Depends(get_current_user)]) -> User:
+    """Devuelve el perfil de la cuenta activa asociada al token Bearer."""
+    response.headers["Cache-Control"] = "no-store"
+    return user
 
 
 @registration_router.post(
