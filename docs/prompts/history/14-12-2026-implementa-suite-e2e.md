@@ -269,5 +269,5 @@ La suite inicial detectó que un selector de los filtros no encontraba los eleme
 
 - HU01 a HU05 cubiertas en la matriz solicitada; no se hicieron pagos reales ni se usó la base de datos principal.
 - La base MySQL desechable y sus credenciales temporales se cerraron/eliminaron; se conservaron los informes generados bajo `build/`.
-- No se realizaron commits, push ni merge. La aprobación para el primer commit está pendiente del desarrollador.
-- Commit propuesto para la primera unidad atómica: `feat(admin): habilita la edición de promociones`.
+- Se realizó el commit 1 autorizado. No se hicieron push ni merge.
+- Commit 1 realizado: `feat(admin): habilita la edición de promociones`.

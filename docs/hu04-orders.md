@@ -21,7 +21,7 @@ Todas las operaciones requieren un token Bearer. Las rutas administrativas compr
 | `GET /admin/orders/{order_id}` | Devuelve el detalle y los próximos estados permitidos |
 | `PATCH /admin/orders/{order_id}/status` | Actualiza `status` según la modalidad y el estado actual |
 
-La confirmación acepta `delivery_method` con `shipping` o `pickup`, `payment_method` con `cash`, `bank_transfer` o `card` e `idempotency_key` como UUID. `address_id` se exige para envío y se omite o se envía como nulo para retiro. En caso de tiempo de espera, se conserva el UUID junto con la solicitud original. Repetir la confirmación con los mismos datos devuelve el mismo pedido. Usar la misma clave con otra modalidad, dirección o forma de pago devuelve `409`.
+La confirmación acepta `delivery_method` con `shipping` o `pickup`, `payment_method` con `cash`, `bank_transfer` o `card` e `idempotency_key` como UUID. `address_id` se exige para envío y se omite o se envía como nulo para retiro. En caso de tiempo de espera, se conserva el UUID junto con la solicitud original. Repetir la confirmación con los mismos datos devuelve el mismo pedido. La fecha del pedido se emite en UTC con precisión de segundos desde la confirmación inicial, en concordancia con MySQL. Usar la misma clave con otra modalidad, dirección o forma de pago devuelve `409`.
 
 El servidor valida la edad, disponibilidad y dirección. Los importes usan decimales, calculan el mejor descuento vigente y redondean cada unidad antes de sumar. El total corresponde a los productos. Los datos de los productos y la dirección quedan en el pedido como llegaron a la confirmación, por lo que los cambios futuros en catálogo o libreta de direcciones conservan el historial.
 

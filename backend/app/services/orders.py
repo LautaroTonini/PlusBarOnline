@@ -129,7 +129,7 @@ class CommerceService:
         order = Order(
             user_id=user_id, idempotency_key=key, delivery_method=data.delivery_method,
             address_id=data.address_id, delivery_address=address, payment_method=data.payment_method,
-            created_at=now, **totals.model_dump(),
+            created_at=now.replace(microsecond=0), **totals.model_dump(),
         )
         for line, item in zip(lines, items, strict=True):
             order.items.append(OrderItem(**item.model_dump(exclude={"available", "stock"})))
