@@ -1,0 +1,85 @@
+.chat-assistant {
+  position: fixed;
+  left: max(1rem, env(safe-area-inset-left));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: start;
+  gap: .65rem;
+  z-index: 10;
+}
+
+.chat-launcher {
+  border-radius: 2rem;
+  min-height: 2.85rem;
+  box-shadow: 0 3px 16px #35291b35;
+}
+
+.chat-window {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(26rem, calc(100vw - 2rem));
+  height: min(33rem, calc(100dvh - 5rem));
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow: 0 8px 28px #35291b35;
+}
+
+.chat-header, .chat-form {
+  padding: .75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+}
+
+.chat-header { border-bottom: 1px solid var(--line); }
+.chat-header h2 { font-size: 1.16rem; margin: 0; }
+.chat-controls { display: flex; gap: .3rem; }
+.chat-controls button { min-height: 2rem; padding: .28rem .5rem; }
+
+.chat-form { border-top: 1px solid var(--line); }
+.chat-form input {
+  min-width: 0;
+  flex: 1;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  padding: .5rem .6rem;
+}
+
+.chat-conversation { overflow: auto; padding: .8rem; overscroll-behavior: contain; }
+.chat-conversation p { margin: 0 0 .5rem; overflow-wrap: anywhere; }
+.chat-conversation .chat-question {
+  width: fit-content;
+  max-width: 88%;
+  margin-left: auto;
+  padding: .4rem .65rem;
+  border-radius: .7rem .7rem .2rem .7rem;
+  background: #fbede4;
+}
+.chat-reply { margin-bottom: .9rem; }
+.chat-intro { color: var(--muted); }
+.chat-card { padding: .55rem; border: 1px solid var(--line); border-radius: .6rem; margin: .45rem 0; }
+.chat-card h3 { font-size: .97rem; margin: 0 0 .3rem; overflow-wrap: anywhere; }
+.chat-card ul { margin-top: 0; padding-left: 1.15rem; }
+.chat-card p, .chat-card ul { font-size: .87rem; }
+.chat-products { list-style: none; margin: 0; padding: 0; }
+.chat-product-description { white-space: pre-wrap; }
+.chat-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 23rem) {
+  .chat-header { padding: .65rem; flex-wrap: wrap; }
+}
