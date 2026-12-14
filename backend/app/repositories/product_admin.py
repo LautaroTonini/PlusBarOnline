@@ -13,6 +13,18 @@ class StockOutOfRange(Exception):
     pass
 
 
+class PromotionNotFound(Exception):
+    pass
+
+
+def _promotion_fields(data: PromotionCreate) -> dict:
+    return {
+        "discount_percent": data.discount_percent,
+        "starts_at": data.starts_at.replace(tzinfo=None),
+        "ends_at": data.ends_at.replace(tzinfo=None),
+    }
+
+
 class ProductAdminRepository:
     def __init__(self, session: Session):
         self.session = session
@@ -80,12 +92,18 @@ class ProductAdminRepository:
 
     def create_promotion(self, product_id: int, data: PromotionCreate) -> Promotion:
         self.get_product(product_id)
-        promotion = Promotion(
-            product_id=product_id,
-            discount_percent=data.discount_percent,
-            starts_at=data.starts_at.replace(tzinfo=None),
-            ends_at=data.ends_at.replace(tzinfo=None),
-        )
+        promotion = Promotion(product_id=product_id, **_promotion_fields(data))
         self.session.add(promotion)
+        self.session.commit()
+        return promotion
+
+    def save_promotion(self, product_id: int, promotion_id: int, data: PromotionCreate) -> Promotion:
+        promotion = self.session.scalar(
+            select(Promotion).where(Promotion.id == promotion_id, Promotion.product_id == product_id)
+        )
+        if promotion is None:
+            raise PromotionNotFound
+        for field, value in _promotion_fields(data).items():
+            setattr(promotion, field, value)
         self.session.commit()
         return promotion

@@ -26,7 +26,7 @@ PRODUCT = {
 
 
 def register(client: TestClient, email: str, **extra):
-    password = token_urlsafe(24)
+    password = token_urlsafe(24) + "Aa!"
     created = client.post("/api/v1/auth/register", json={
         "email": email, "password": password, "first_name": "Elena",
         "last_name": "Díaz", "birth_date": "1990-02-01", **extra,
@@ -57,7 +57,7 @@ def test_all_product_administration_endpoints_require_a_current_admin(authentica
         ("GET", "", None), ("POST", "", PRODUCT), ("PUT", "/1", {}),
         ("PUT", "/1/status", {"is_active": False}),
         ("POST", "/1/stock-adjustments", {"delta": 1}),
-        ("GET", "/1/promotions", None), ("POST", "/1/promotions", {}),
+        ("GET", "/1/promotions", None), ("POST", "/1/promotions", {}), ("PUT", "/1/promotions/1", {}),
     ]
     for method, path, body in routes:
         assert client.request(method, PRODUCTS + path, json=body).status_code == 401
@@ -133,3 +133,27 @@ def test_product_input_and_promotion_validity(authenticated_admin_client, api_en
         discount = active_discounts(session, [product_id])[product_id]
         assert discount == 20
         assert discounted_price(Decimal(created.json()["price"]), discount) == Decimal("76.44")
+
+
+def test_update_promotion_requires_the_owning_product_and_a_valid_period(authenticated_admin_client):
+    client, admin, _, _ = authenticated_admin_client
+    first = client.post(PRODUCTS, json=PRODUCT, headers=admin).json()["id"]
+    second = client.post(PRODUCTS, json=PRODUCT, headers=admin).json()["id"]
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    initial = {
+        "discount_percent": 20, "starts_at": (now - timedelta(hours=1)).isoformat(),
+        "ends_at": (now + timedelta(hours=1)).isoformat(),
+    }
+    endpoint = f"{PRODUCTS}/{first}/promotions"
+    promotion = client.post(endpoint, json=initial, headers=admin).json()
+    promotion_id = promotion["id"]
+    update = {**initial, "discount_percent": 35, "ends_at": (now + timedelta(days=1)).isoformat()}
+
+    assert client.put(f"{PRODUCTS}/{second}/promotions/{promotion_id}", json=update, headers=admin).status_code == 404
+    assert client.put(f"{endpoint}/{promotion_id}", json={**update, "discount_percent": 0}, headers=admin).status_code == 422
+    assert client.get(endpoint, headers=admin).json() == [promotion]
+
+    saved = client.put(f"{endpoint}/{promotion_id}", json=update, headers=admin)
+    assert saved.status_code == 200, saved.text
+    assert saved.json() == {"id": promotion_id, "product_id": first, **update}
+    assert client.get(endpoint, headers=admin).json() == [saved.json()]

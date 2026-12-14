@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy.orm import Session
 
 from ..database import get_session
-from ..repositories.product_admin import ProductAdminRepository, ProductNotFound, StockOutOfRange
+from ..repositories.product_admin import ProductAdminRepository, ProductNotFound, PromotionNotFound, StockOutOfRange
 from ..schemas.product_admin import (
     ProductAdminList,
     ProductAdminResponse,
@@ -30,6 +30,7 @@ router = APIRouter(
     },
 )
 ProductId = Annotated[int, Path(ge=1, le=2_147_483_647)]
+PromotionId = Annotated[int, Path(ge=1, le=2_147_483_647)]
 Limit = Annotated[int, Query(ge=1, le=100)]
 Offset = Annotated[int, Query(ge=0, le=2_147_483_647)]
 not_found = {404: {"description": "Producto no encontrado"}}
@@ -104,3 +105,14 @@ def list_promotions(product_id: ProductId, repository: Repository, limit: Limit 
 )
 def create_promotion(product_id: ProductId, data: PromotionCreate, repository: Repository):
     return repository.create_promotion(product_id, data)
+
+
+@router.put(
+    "/{product_id}/promotions/{promotion_id}", summary="Modificar una promoción de producto",
+    response_model=PromotionAdminResponse, responses={404: {"description": "Promoción no encontrada"}},
+)
+def save_promotion(product_id: ProductId, promotion_id: PromotionId, data: PromotionCreate, repository: Repository):
+    try:
+        return repository.save_promotion(product_id, promotion_id, data)
+    except PromotionNotFound:
+        raise HTTPException(status_code=404, detail="Promoción no encontrada para este producto.") from None
