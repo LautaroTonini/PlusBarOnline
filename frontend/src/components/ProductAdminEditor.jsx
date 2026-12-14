@@ -9,7 +9,7 @@ const metadataFields = [
   { name: 'category', label: 'Categoría', maxLength: 100 },
   { name: 'brand', label: 'Marca', maxLength: 100 },
   { name: 'price', label: 'Precio en pesos argentinos', type: 'number', min: '0', max: '9999999999.99', step: '0.01' },
-  { name: 'image_url', label: 'URL de imagen', type: 'url', maxLength: 2048, required: false, wide: true },
+  { name: 'image_url', label: 'URL o ruta de imagen', maxLength: 2048, required: false, wide: true },
 ]
 const initialStock = { name: 'stock', label: 'Stock inicial', type: 'number', min: '0', max: '2147483647', step: '1' }
 const stockFields = [{ name: 'quantity', label: 'Cantidad', type: 'number', min: '1', max: '2147483647', step: '1' }]
