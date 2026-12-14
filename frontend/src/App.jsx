@@ -1,15 +1,29 @@
-import { Link, NavLink, Route, Routes, useNavigate } from 'react-router'
-import RequireAuth from './auth/RequireAuth.jsx'
+import { Link, NavLink, Outlet, Route, Routes, useNavigate } from 'react-router'
 import AdminGate from './auth/AdminGate.jsx'
+import RequireAuth from './auth/RequireAuth.jsx'
 import { useAuth } from './auth/context.js'
 import AccountLayout from './components/AccountLayout.jsx'
+import CatalogActions from './components/CatalogActions.jsx'
 import AddressesPage from './pages/AddressesPage.jsx'
+import CartPage from './pages/CartPage.jsx'
 import CatalogPage from './pages/CatalogPage.jsx'
 import CredentialsPage from './pages/CredentialsPage.jsx'
 import HomePage from './pages/HomePage.jsx'
+import OrderAdminPage from './pages/OrderAdminPage.jsx'
+import OrdersPage from './pages/OrdersPage.jsx'
 import ProductAdminPage from './pages/ProductAdminPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import './App.css'
+
+function AdminNavigation() {
+  return <>
+    <nav className="admin-navigation actions" aria-label="Secciones de administración">
+      <NavLink className="button secondary" to="/admin/productos">Productos</NavLink>
+      <NavLink className="button secondary" to="/admin/pedidos">Pedidos</NavLink>
+    </nav>
+    <Outlet />
+  </>
+}
 
 export default function App() {
   const { user, endSession } = useAuth()
@@ -21,8 +35,10 @@ export default function App() {
         <nav className="header-nav" aria-label="Navegación principal">
           <NavLink to="/catalogo">Catálogo</NavLink>
           {user ? <>
-            <NavLink to="/cuenta">Mi cuenta</NavLink>
+            <NavLink to="/carrito">Carrito</NavLink>
+            <NavLink to="/pedidos">Mis pedidos</NavLink>
             {user.is_admin && <NavLink to="/admin/productos">Administración</NavLink>}
+            <NavLink to="/cuenta">Mi cuenta</NavLink>
             <button className="button secondary" type="button" onClick={() => {
               endSession('Cerraste sesión.'); navigate('/ingresar', { replace: true })
             }}>Cerrar sesión</button>
@@ -36,16 +52,21 @@ export default function App() {
     <main className="app">
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/catalogo" element={<CatalogPage />} />
+        <Route path="/catalogo" element={<CatalogPage renderProductAction={(product) => <CatalogActions product={product} />} />} />
         <Route path="/ingresar" element={<CredentialsPage key="login" />} />
         <Route path="/registro" element={<CredentialsPage key="register" register />} />
-        <Route element={<AdminGate />}>
-          <Route path="/admin/productos" element={<ProductAdminPage />} />
-        </Route>
         <Route element={<RequireAuth />}>
+          <Route path="/carrito" element={<CartPage />} />
+          <Route path="/pedidos" element={<OrdersPage />} />
           <Route path="/cuenta" element={<AccountLayout />}>
             <Route index element={<ProfilePage />} />
             <Route path="direcciones" element={<AddressesPage />} />
+          </Route>
+        </Route>
+        <Route element={<AdminGate />}>
+          <Route element={<AdminNavigation />}>
+            <Route path="/admin/productos" element={<ProductAdminPage />} />
+            <Route path="/admin/pedidos" element={<OrderAdminPage />} />
           </Route>
         </Route>
         <Route
