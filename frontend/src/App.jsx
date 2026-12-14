@@ -3,6 +3,7 @@ import RequireAuth from './auth/RequireAuth.jsx'
 import { useAuth } from './auth/context.js'
 import AccountLayout from './components/AccountLayout.jsx'
 import AddressesPage from './pages/AddressesPage.jsx'
+import CatalogPage from './pages/CatalogPage.jsx'
 import CredentialsPage from './pages/CredentialsPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
@@ -16,6 +17,7 @@ export default function App() {
       <div className="header-inner">
         <Link className="brand" to="/"><span className="brand-mark" aria-hidden="true">+</span> PlusBar <span>Online</span></Link>
         <nav className="header-nav" aria-label="Navegación principal">
+          <NavLink to="/catalogo">Catálogo</NavLink>
           {user ? <>
             <NavLink to="/cuenta">Mi cuenta</NavLink>
             <button className="button secondary" type="button" onClick={() => {
@@ -31,6 +33,7 @@ export default function App() {
     <main className="app">
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/catalogo" element={<CatalogPage />} />
         <Route path="/ingresar" element={<CredentialsPage key="login" />} />
         <Route path="/registro" element={<CredentialsPage key="register" register />} />
         <Route element={<RequireAuth />}>
