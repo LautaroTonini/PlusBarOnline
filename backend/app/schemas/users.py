@@ -57,5 +57,6 @@ class UserResponse(BaseModel):
     email: EmailStr
     birth_date: date
     is_active: bool
+    is_admin: bool
     created_at: datetime
     updated_at: datetime
