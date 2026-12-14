@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -15,6 +15,7 @@ from app.config import Settings
 from app.main import create_app
 from app.models import User
 from app.repositories.users import UserRepository
+from app.services import registration
 
 
 REGISTER_PATH = "/api/v1/auth/register"
@@ -49,6 +50,52 @@ def registration_data():
         "password": "  lápiz descansa bajo el árbol  ",
         "birth_date": "1996-05-20",
     }
+
+
+@pytest.fixture
+def registration_date(monkeypatch):
+    class FixedDate(date):
+        @classmethod
+        def today(cls):
+            return date(2026, 12, 14)
+
+    monkeypatch.setattr(registration, "date", FixedDate)
+
+
+def test_registers_user_on_their_eighteenth_birthday(
+    client, registration_engine, registration_data, registration_date
+):
+    registration_data["birth_date"] = "2008-12-14"
+
+    response = client.post(REGISTER_PATH, json=registration_data)
+
+    assert response.status_code == 201
+    assert response.json()["birth_date"] == "2008-12-14"
+    with Session(registration_engine) as session:
+        user = session.get(User, response.json()["id"])
+        assert user.birth_date == date(2008, 12, 14)
+
+
+@pytest.mark.parametrize(
+    ("birth_date", "message"),
+    [
+        ("2008-12-15", "Debes tener al menos 18 años para registrarte"),
+        ("2026-12-15", "La fecha de nacimiento no puede ser futura"),
+    ],
+)
+def test_rejects_ineligible_birth_dates_without_persisting_users(
+    client, registration_engine, registration_data, registration_date, birth_date, message
+):
+    registration_data["birth_date"] = birth_date
+
+    response = client.post(REGISTER_PATH, json=registration_data)
+
+    assert response.status_code == 422
+    assert response.json() == {
+        "detail": [{"loc": ["body", "birth_date"], "msg": message, "type": "value_error"}]
+    }
+    with Session(registration_engine) as session:
+        assert session.scalar(select(func.count()).select_from(User)) == 0
 
 
 def test_registers_user_with_normalized_email_and_argon2id(client, registration_engine, registration_data):
@@ -136,7 +183,6 @@ def test_requires_each_registration_field(client, registration_data, field):
         ("birth_date", "1996-02-30"),
         ("birth_date", "0999-12-31"),
         ("birth_date", 0),
-        ("birth_date", (date.today() + timedelta(days=1)).isoformat()),
     ],
 )
 def test_rejects_invalid_values_without_echoing_input(client, registration_data, field, value):
@@ -174,6 +220,7 @@ def test_registration_openapi_describes_success_and_errors(client):
     schemas = spec["components"]["schemas"]
 
     assert set(register["responses"]) == {"201", "409", "422"}
+    assert "menor de 18 años" in register["responses"]["422"]["description"]
     assert schemas["RegistrationRequest"]["properties"]["password"]["writeOnly"] is True
     assert "password" not in schemas["RegistrationResponse"]["properties"]
     assert "password_hash" not in schemas["RegistrationResponse"]["properties"]

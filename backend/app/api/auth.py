@@ -17,6 +17,7 @@ from ..schemas.registration import (
     RegistrationResponse,
     RegistrationValidationError,
 )
+from ..services.age import InvalidBirthDate
 from ..services.registration import register_user
 
 
@@ -54,7 +55,7 @@ registration_router = APIRouter(prefix="/auth", tags=["Autenticación"], route_c
         status.HTTP_409_CONFLICT: {"model": RegistrationConflict, "description": "Correo ya registrado"},
         HTTPStatus.UNPROCESSABLE_ENTITY: {
             "model": RegistrationValidationError,
-            "description": "Datos de registro inválidos",
+            "description": "Datos inválidos, fecha de nacimiento futura o edad menor de 18 años",
         },
     },
 )
@@ -62,9 +63,16 @@ def register(
     request: RegistrationRequest,
     session: Annotated[Session, Depends(get_session)],
 ) -> User:
-    """Crea una cuenta con un correo único y una contraseña de 15 a 128 caracteres."""
+    """Crea una cuenta para una persona de 18 años cumplidos o más.
+
+    Requiere un correo único y una contraseña de 15 a 128 caracteres.
+    """
     try:
         return register_user(request, UserRepository(session))
+    except InvalidBirthDate as error:
+        raise RequestValidationError(
+            [{"loc": ("body", "birth_date"), "msg": str(error), "type": "value_error"}]
+        ) from None
     except EmailAlreadyRegistered:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

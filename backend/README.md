@@ -37,10 +37,12 @@ Las pruebas usan una base SQLite en memoria y aplican la migración antes de com
 
 ## Registro de usuarios en desarrollo
 
-Aplica primero la migración de `users`. En el archivo `.env` local, configura `APP_ENVIRONMENT=development` y reinicia el servidor. Abre [Swagger UI](http://127.0.0.1:8000/docs) y busca `POST /api/v1/auth/register` en **Autenticación**. La configuración predeterminada `APP_ENVIRONMENT=production` deshabilita el registro hasta que se implemente la validación de mayoría de edad.
+Aplica primero la migración de `users`. En el archivo `.env` local, configura `APP_ENVIRONMENT=development` y reinicia el servidor. Abre [Swagger UI](http://127.0.0.1:8000/docs) y busca `POST /api/v1/auth/register` en **Autenticación**. La configuración predeterminada `APP_ENVIRONMENT=production` mantiene deshabilitada la ruta de registro.
 
 La solicitud JSON requiere `first_name`, `last_name`, `email`, `password` y `birth_date` en formato `AAAA-MM-DD`. El correo se guarda en minúsculas y sin espacios exteriores. La contraseña debe tener entre 15 y 128 caracteres y se almacena como un hash Argon2id. Las frases con espacios son válidas.
 
+El registro requiere 18 años cumplidos y acepta a quien cumple 18 el día de la solicitud. La API usa la fecha local del servidor y rechaza fechas de nacimiento futuras. Para una persona nacida el 29 de febrero, el cumpleaños se alcanza el 1 de marzo en años no bisiestos. La base guarda la fecha de nacimiento.
+
 - `201 Created` devuelve el usuario creado y sus marcas de tiempo. La respuesta excluye la contraseña y su hash.
 - `409 Conflict` indica que el correo ya está registrado.
-- `422 Unprocessable Content` identifica los campos inválidos sin devolver los valores enviados.
+- `422 Unprocessable Content` identifica los campos inválidos sin devolver los valores enviados. Para una fecha futura o una edad inferior a 18 años, identifica `birth_date` y explica el motivo del rechazo.
