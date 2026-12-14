@@ -20,7 +20,13 @@ class RegistrationRequest(BaseModel):
     last_name: Name
     email: Annotated[EmailStr, Field(max_length=254)]
     password: Annotated[SecretStr, Field(min_length=15, max_length=128)]
-    birth_date: Annotated[date, Field(ge=date(1000, 1, 1))]
+    birth_date: Annotated[
+        date,
+        Field(
+            ge=date(1000, 1, 1),
+            description="Fecha de nacimiento en formato AAAA-MM-DD. Debes tener 18 años cumplidos.",
+        ),
+    ]
 
     @field_validator("email", mode="before")
     @classmethod
@@ -53,8 +59,6 @@ class RegistrationRequest(BaseModel):
                 raise ValueError("Usa el formato AAAA-MM-DD para la fecha de nacimiento")
         else:
             raise ValueError("Usa el formato AAAA-MM-DD para la fecha de nacimiento")
-        if birth_date > date.today():
-            raise ValueError("La fecha de nacimiento no puede ser futura")
         return birth_date
 
 
