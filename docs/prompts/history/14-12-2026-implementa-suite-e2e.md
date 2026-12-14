@@ -272,4 +272,4 @@ La suite inicial detectó que un selector de los filtros no encontraba los eleme
 - Se realizaron los commits 1 y 2 autorizados. No se hicieron push ni merge.
 - Commit 1: `feat(admin): habilita la edición de promociones`.
 
-- Commit 2: ix(orders): normaliza fecha para replay idempotente.
+- Commit 2: fix(orders): normaliza fecha para replay idempotente.
