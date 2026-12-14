@@ -19,9 +19,10 @@ export function describeError(status, detail) {
 }
 
 export class ApiError extends Error {
-  constructor(status, message) {
+  constructor(status, message, retryAfter = null) {
     super(message)
     this.status = status
+    this.retryAfter = retryAfter
   }
 }
 
@@ -41,7 +42,9 @@ export async function request(path, { method = 'GET', data, token, signal } = {}
   }
   if (response.status === 204) return
   const body = await response.json().catch(() => null)
-  if (!response.ok) throw new ApiError(response.status, describeError(response.status, body?.detail))
+  if (!response.ok) {
+    throw new ApiError(response.status, describeError(response.status, body?.detail), response.headers.get('Retry-After'))
+  }
   if (body === null) throw new ApiError(0, 'El servidor devolvió una respuesta inesperada.')
   return body
 }

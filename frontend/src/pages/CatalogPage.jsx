@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { getCatalog, getCatalogFilters } from '../api/catalog.js'
 import ProductCard from '../components/ProductCard.jsx'
 import './CatalogPage.css'
@@ -6,7 +7,14 @@ import './CatalogPage.css'
 const emptyFilters = { q: '', category: '', brand: '', min_price: '', max_price: '', sort: '' }
 
 export default function CatalogPage({ renderProductAction }) {
-  const [query, setQuery] = useState({ filters: emptyFilters, offset: 0 })
+  const [searchParams] = useSearchParams()
+  const initialSearch = searchParams.get('q')?.trim().slice(0, 150) ?? ''
+  return <CatalogResults key={initialSearch} initialSearch={initialSearch} renderProductAction={renderProductAction} />
+}
+
+function CatalogResults({ initialSearch, renderProductAction }) {
+  const [search, setSearch] = useState(initialSearch)
+  const [query, setQuery] = useState({ filters: { ...emptyFilters, q: initialSearch }, offset: 0 })
   const [options, setOptions] = useState({ categories: [], brands: [] })
   const [optionsError, setOptionsError] = useState(false)
   const [optionsAttempt, setOptionsAttempt] = useState(0)
@@ -57,10 +65,10 @@ export default function CatalogPage({ renderProductAction }) {
     <section className="catalog">
       <h1>Catálogo</h1>
       <form className="catalog-filters panel" aria-label="Filtros del catálogo" onSubmit={applyFilters}
-        onReset={() => load(emptyFilters)}>
+        onReset={() => { setSearch(''); load(emptyFilters) }}>
         <label className="field catalog-search">
           Buscar por nombre
-          <input type="search" name="q" maxLength="150" />
+          <input type="search" name="q" maxLength="150" value={search} onChange={(event) => setSearch(event.target.value)} />
         </label>
         <label className="field">
           Categoría

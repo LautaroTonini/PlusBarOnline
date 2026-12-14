@@ -17,6 +17,10 @@ Para conectar MySQL, crea el esquema y un usuario con acceso a ese esquema. Comp
 
 Para servir el frontend desde otro origen, ajusta `CORS_ORIGINS` con una lista JSON de los orígenes exactos permitidos, con esquema y puerto cuando corresponda.
 
+Para configurar Gemini, consulta el [README del proyecto](../README.md#plustender-con-gemini).
+Con el entorno virtual activo, `python -m app.verify_gemini` comprueba el modelo
+configurado en Google AI Studio.
+
 ## Migraciones y pruebas
 
 Desde `backend/`, usa el entorno virtual para ejecutar `python -m app.seed`. El comando lee `backend/.env`, crea el esquema configurado con `utf8mb4` si hace falta, ejecuta Alembic hasta `head` y verifica el esquema resultante. En un esquema existente conserva los datos y su codificación. La cuenta MySQL necesita permiso `CREATE` para crear un esquema nuevo y permisos de migración sobre el esquema de la aplicación.

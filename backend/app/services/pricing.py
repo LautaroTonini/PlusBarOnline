@@ -2,10 +2,10 @@ from collections.abc import Iterable
 from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import BigInteger, cast, func, select
 from sqlalchemy.orm import Session
 
-from ..models.catalog import Promotion
+from ..models.catalog import Product, Promotion
 
 
 def utc_now() -> datetime:
@@ -29,6 +29,11 @@ def active_discounts(
         return {}
     query = active_discount_query(at).where(Promotion.product_id.in_(ids))
     return {product_id: percentage for product_id, percentage in session.execute(query)}
+
+
+def discounted_price_cents(discount):
+    base_cents = cast(func.round(Product.price * 100, 0), BigInteger)
+    return func.floor((base_cents * (100 - discount) + 50) / 100)
 
 
 def discounted_price(price: Decimal, discount_percent: int) -> Decimal:

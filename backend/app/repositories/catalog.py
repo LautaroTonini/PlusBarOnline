@@ -1,17 +1,15 @@
-from sqlalchemy import BigInteger, cast, func, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..models.catalog import Product
 from ..schemas.catalog import CatalogFilters, CatalogPage, CatalogProduct, CatalogQuery
-from ..services.pricing import active_discount_query, discounted_price
+from ..services.pricing import active_discount_query, discounted_price, discounted_price_cents
 
 
 def list_products(session: Session, query: CatalogQuery) -> CatalogPage:
     promotions = active_discount_query().subquery()
     discount = func.coalesce(promotions.c.discount_percent, 0)
-    # Round positive prices exactly in integer cents for filtering and sorting.
-    base_cents = cast(func.round(Product.price * 100, 0), BigInteger)
-    final_cents = func.floor((base_cents * (100 - discount) + 50) / 100)
+    final_cents = discounted_price_cents(discount)
     products = (
         select(Product, discount)
         .outerjoin(promotions, promotions.c.product_id == Product.id)
