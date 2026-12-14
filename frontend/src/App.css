@@ -47,6 +47,9 @@
 .address-card p { font-size: .9rem; }
 .address-confirm { grid-column: 1 / -1; }
 .address-confirm .actions { margin-top: .65rem; }
+.admin-navigation { margin-bottom: 1.3rem; }
+.admin-navigation .active { border-color: var(--accent); color: var(--accent-hover); }
+.catalog-action .feedback { margin-block: .5rem 0; }
 
 @media (max-width: 43rem) {
   .account-grid { grid-template-columns: minmax(0, 1fr); }
