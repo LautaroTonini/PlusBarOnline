@@ -1,14 +1,20 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .api.router import api_router
-from .config import settings
+from .api.router import create_api_router
+from .config import Settings, settings
 
 
-app = FastAPI(title="PlusBar Online")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_origins,
-    allow_methods=["GET"],
-)
-app.include_router(api_router)
+def create_app(config: Settings = settings) -> FastAPI:
+    registration_enabled = config.app_environment == "development"
+    app = FastAPI(title="PlusBar Online")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=config.cors_origins,
+        allow_methods=["GET", "POST"] if registration_enabled else ["GET"],
+    )
+    app.include_router(create_api_router(registration_enabled))
+    return app
+
+
+app = create_app()
