@@ -28,7 +28,7 @@ def client(api_engine):
 
 def register_and_login(client, email):
     personal = {"first_name": "Inés", "last_name": "Pérez", "email": email, "birth_date": "1996-05-20"}
-    password = token_urlsafe(24)
+    password = f"Ax!{token_urlsafe(24)}"
     created = client.post("/api/v1/auth/register", json={**personal, "password": password})
     assert created.status_code == 201
     login = client.post("/api/v1/auth/login", json={"email": email, "password": password})

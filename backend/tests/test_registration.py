@@ -5,6 +5,7 @@ from argon2 import PasswordHasher
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+
 from app.config import Settings
 from app.main import create_app
 from app.models import User
@@ -27,7 +28,7 @@ def registration_data():
         "first_name": "  Inés ",
         "last_name": " Pérez  ",
         "email": "  Ines@EXAMPLE.COM  ",
-        "password": "  lápiz descansa bajo el árbol  ",
+        "password": "  lápiz descansa bajo el árbol!  ",
         "birth_date": "1996-05-20",
     }
 
@@ -156,10 +157,13 @@ def test_requires_each_registration_field(client, registration_data, field):
         ("last_name", "x" * 101),
         ("email", "no-es-un-correo"),
         ("email", "Inés <ines@example.com>"),
-        ("password", "corta-secreta"),
-        ("password", " " * 15),
-        ("password", "a" * 15),
-        ("password", "larga" * 26),
+        ("password", "cort@a"),
+        ("password", " " * 8),
+        ("password", "a" * 8),
+        ("password", "abc12345"),
+        ("password", "abc1234 "),
+        ("password", "1234567!"),
+        ("password", "larga" * 26 + "!"),
         ("password", {"invalid": "contraseña-dentro-de-un-objeto"}),
         ("birth_date", "1996-02-30"),
         ("birth_date", "0999-12-31"),
@@ -174,7 +178,8 @@ def test_rejects_invalid_values_without_echoing_input(client, registration_data,
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["body", field]
     assert set(response.json()["detail"][0]) == {"loc", "msg", "type"}
-    assert "corta-secreta" not in response.text
+    if field == "password" and isinstance(value, str):
+        assert value not in response.text
     assert "contraseña-dentro-de-un-objeto" not in response.text
 
 
@@ -188,11 +193,29 @@ def test_invalid_request_body_does_not_echo_password(client):
 
 def test_registration_is_disabled_by_default_and_excluded_from_production_swagger(monkeypatch):
     monkeypatch.delenv("APP_ENVIRONMENT", raising=False)
-    assert Settings(_env_file=None).app_environment == "production"
-    with TestClient(create_app(Settings(app_environment="production"))) as client:
-        assert client.post(REGISTER_PATH, json={}).status_code == 404
+    monkeypatch.delenv("REGISTRATION_ENABLED", raising=False)
+    config = Settings(_env_file=None)
+    assert config.app_environment == "production"
+    with TestClient(create_app(config)) as client:
+        response = client.post(REGISTER_PATH, json={})
+        assert response.status_code == 403
+        assert response.json() == {"detail": "El registro no está habilitado en este entorno."}
         assert REGISTER_PATH not in client.get("/openapi.json").json()["paths"]
+        assert client.post("/api/v1/auth/ruta-inexistente").status_code == 404
         assert client.get("/api/health").status_code == 200
+
+
+def test_registers_with_eight_characters_when_explicitly_enabled(api_engine, registration_data, monkeypatch):
+    monkeypatch.setenv("APP_ENVIRONMENT", "production")
+    monkeypatch.setenv("REGISTRATION_ENABLED", "true")
+    registration_data["password"] = "Ábcd123!"
+    with TestClient(create_app(Settings(_env_file=None))) as client:
+        response = client.post(REGISTER_PATH, json=registration_data)
+        assert response.status_code == 201
+        assert REGISTER_PATH in client.get("/openapi.json").json()["paths"]
+    with Session(api_engine) as session:
+        user = session.get(User, response.json()["id"])
+        assert PasswordHasher().verify(user.password_hash, registration_data["password"])
 
 
 def test_registration_openapi_describes_success_and_errors(client):
@@ -202,7 +225,9 @@ def test_registration_openapi_describes_success_and_errors(client):
 
     assert set(register["responses"]) == {"201", "409", "422"}
     assert "menor de 18 años" in register["responses"]["422"]["description"]
-    assert schemas["RegistrationRequest"]["properties"]["password"]["writeOnly"] is True
+    password = schemas["RegistrationRequest"]["properties"]["password"]
+    assert password["writeOnly"] is True
+    assert password["minLength"] == 8
     assert "password" not in schemas["RegistrationResponse"]["properties"]
     assert "password_hash" not in schemas["RegistrationResponse"]["properties"]
     assert client.get("/docs").status_code == 200

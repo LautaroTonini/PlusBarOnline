@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { request } from '../api/client.js'
 import { useAuth } from '../auth/context.js'
+import { isRegistrationPasswordValid, passwordHint } from '../auth/registrationPassword.js'
 import Feedback from '../components/Feedback.jsx'
 import FormFields from '../components/FormFields.jsx'
 import { personalFields } from '../components/personalFields.js'
@@ -17,6 +18,10 @@ export default function CredentialsPage({ register = false }) {
   async function submit(event) {
     event.preventDefault()
     const data = Object.fromEntries(new FormData(event.currentTarget))
+    if (register && !isRegistrationPasswordValid(data.password)) {
+      setError(passwordHint)
+      return
+    }
     setBusy(true)
     setError('')
     try {
@@ -28,7 +33,9 @@ export default function CredentialsPage({ register = false }) {
         navigate('/cuenta', { replace: true })
       }
     } catch (failure) {
-      setError(failure.status === 404 && register ? 'El registro no está habilitado en este entorno.' : failure.message)
+      setError(failure.status === 404 && register
+        ? 'No se encontró la ruta de registro. Revisá la URL de la API.'
+        : failure.message)
     } finally {
       setBusy(false)
     }
@@ -36,14 +43,15 @@ export default function CredentialsPage({ register = false }) {
 
   const title = register ? 'Crear cuenta' : 'Iniciar sesión'
   const password = {
-    name: 'password', label: 'Contraseña', type: 'password', wide: true, maxLength: 128,
-    minLength: register ? 15 : undefined, autoComplete: register ? 'new-password' : 'current-password',
+    name: 'password', label: 'Contraseña', type: 'password', wide: true, maxLength: 256,
+    autoComplete: register ? 'new-password' : 'current-password',
+    'aria-describedby': register ? 'registration-password-hint' : undefined,
   }
   const fields = register ? [...personalFields, password] : [personalFields[2], password]
 
   return <section className="panel auth-panel" aria-labelledby="credentials-title">
     <h1 id="credentials-title">{title}</h1>
-    {register && <p className="muted">El registro requiere 18 años cumplidos y una contraseña de al menos 15 caracteres.</p>}
+    {register && <p className="muted" id="registration-password-hint">El registro requiere 18 años cumplidos. {passwordHint}</p>}
     <Feedback error={error} message={register ? '' : (location.state?.registered ? 'Cuenta creada. Ya podés iniciar sesión.' : notice)} />
     <form onSubmit={submit} aria-busy={busy}>
       <FormFields fields={fields} disabled={busy} />

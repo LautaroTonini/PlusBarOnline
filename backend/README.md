@@ -43,9 +43,11 @@ Las pruebas usan una base SQLite en memoria y aplican la migración antes de com
 
 ## Registro de usuarios en desarrollo
 
-Aplica primero las migraciones. En el archivo `.env` local, configura `APP_ENVIRONMENT=development` y reinicia el servidor. Abre [Swagger UI](http://127.0.0.1:8000/docs) y busca `POST /api/v1/auth/register` en **Autenticación**. Para habilitar el registro en producción, configura `REGISTRATION_ENABLED=true`. La variable está desactivada por defecto.
+Aplica primero las migraciones. En el archivo `backend/.env` local, configurá `APP_ENVIRONMENT=development` o habilitá el registro explícitamente con `REGISTRATION_ENABLED=true`. Reiniciá el backend después de cambiar el entorno. Las variables del proceso tienen prioridad sobre el archivo local. En producción, habilitá `REGISTRATION_ENABLED=true` únicamente en el servicio autorizado. La variable está desactivada por defecto.
 
-La solicitud JSON requiere `first_name`, `last_name`, `email`, `password` y `birth_date` en formato `AAAA-MM-DD`. El correo se guarda en minúsculas y sin espacios exteriores. La contraseña debe tener entre 15 y 128 caracteres y se almacena como un hash Argon2id. Las frases con espacios son válidas.
+Abre [Swagger UI](http://127.0.0.1:8000/docs) y busca `POST /api/v1/auth/register` en **Autenticación**. Si el registro está deshabilitado, la ruta queda fuera de Swagger y devuelve `403` con el aviso del entorno. Un `404` señala una ruta inexistente en la API a la que se conectó el frontend.
+
+La solicitud JSON requiere `first_name`, `last_name`, `email`, `password` y `birth_date` en formato `AAAA-MM-DD`. El correo se guarda en minúsculas y sin espacios exteriores. La contraseña admite entre 8 y 128 caracteres, con al menos una letra y un signo de puntuación o símbolo, como `!`, `#` o `@`. Los espacios no cuentan como caracteres especiales. La contraseña se almacena como un hash Argon2id.
 
 El registro requiere 18 años cumplidos y acepta a quien cumple 18 el día de la solicitud. La API usa la fecha local del servidor y rechaza fechas de nacimiento futuras. Para una persona nacida el 29 de febrero, el cumpleaños se alcanza el 1 de marzo en años no bisiestos. La base guarda la fecha de nacimiento.
 
