@@ -17,7 +17,7 @@ Para conectar MySQL, crea el esquema y un usuario con acceso a ese esquema. Comp
 
 Para servir el frontend desde otro origen, ajusta `CORS_ORIGINS` con una lista JSON de los orígenes exactos permitidos, con esquema y puerto cuando corresponda.
 
-Para configurar Gemini, consulta el [README del proyecto](../README.md#plustender-con-gemini).
+Para configurar Gemini, consulta la [documentación de PlusTender](../docs/hu05-chatbot.md).
 Con el entorno virtual activo, `python -m app.verify_gemini` comprueba el modelo
 configurado en Google AI Studio.
 
@@ -30,8 +30,10 @@ Desde `backend/`, usa el entorno virtual para ejecutar `python -m app.seed`. El 
 ```
 
 Para cargar el catálogo de demostración en el esquema migrado, ejecuta
-`.\.venv\Scripts\python.exe -m app.seed_products`. El [README del proyecto](../README.md)
-describe los datos y el comportamiento al repetir la carga.
+`.\.venv\Scripts\python.exe -m app.seed_products`. El seed carga productos y
+promociones desde `data/products.json` y `data/promotions.json`; valida los JSON,
+usa una transacción y omite registros ya gestionados para preservar cambios
+administrativos. No reemplaza la inicialización de esquema con `app.seed`.
 
 Desde `backend/`, aplica las migraciones al esquema MySQL configurado y consulta la revisión instalada.
 
@@ -48,6 +50,23 @@ Las pruebas usan una base SQLite en memoria y aplican la migración antes de com
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest
 ```
+
+## Funcionalidades de la API
+
+Las rutas se agrupan bajo `/api/v1`. FastAPI publica el esquema OpenAPI en
+`/openapi.json` y Swagger UI en `/docs` cuando el servicio está en ejecución.
+
+- Autenticación, registro condicionado por entorno, perfil y direcciones de cuenta.
+- Catálogo público en `GET /api/v1/products`, con búsqueda, filtros, precio final, promociones y disponibilidad.
+- Administración protegida por rol de productos, inventario y promociones.
+- Carrito persistente, confirmación idempotente, stock e historial privado de pedidos.
+- PlusTender con Gemini opcional, lecturas acotadas del catálogo y respuestas locales de respaldo.
+
+Guías por historia: [HU02 catálogo](../docs/hu02-catalog.md),
+[HU03 administración](../docs/hu03-product-management.md),
+[HU04 pedidos](../docs/hu04-orders.md) y
+[HU05 PlusTender](../docs/hu05-chatbot.md). La [guía E2E](../docs/e2e.md)
+describe el harness de pruebas MySQL aislado.
 
 ## Registro de usuarios en desarrollo
 
