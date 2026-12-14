@@ -26,7 +26,7 @@ Desde `backend/`, aplica las migraciones al esquema MySQL configurado y consulta
 .\.venv\Scripts\python.exe -m alembic current
 ```
 
-La migración inicial crea `users` con un correo único por usuario. El modelo recibe el hash en `password_hash` y SQLAlchemy actualiza `updated_at` al modificar el registro.
+La migración inicial crea `users` con un correo único por usuario. El modelo recibe el hash en `password_hash` y SQLAlchemy actualiza `updated_at` al modificar el registro. La revisión siguiente crea `addresses` con una clave foránea al usuario y conserva las filas existentes de `users`.
 
 Las pruebas usan una base SQLite en memoria y aplican la migración antes de comprobar el modelo.
 
@@ -37,7 +37,7 @@ Las pruebas usan una base SQLite en memoria y aplican la migración antes de com
 
 ## Registro de usuarios en desarrollo
 
-Aplica primero la migración de `users`. En el archivo `.env` local, configura `APP_ENVIRONMENT=development` y reinicia el servidor. Abre [Swagger UI](http://127.0.0.1:8000/docs) y busca `POST /api/v1/auth/register` en **Autenticación**. La configuración predeterminada `APP_ENVIRONMENT=production` mantiene deshabilitada la ruta de registro.
+Aplica primero las migraciones. En el archivo `.env` local, configura `APP_ENVIRONMENT=development` y reinicia el servidor. Abre [Swagger UI](http://127.0.0.1:8000/docs) y busca `POST /api/v1/auth/register` en **Autenticación**. Para habilitar el registro en producción, configura `REGISTRATION_ENABLED=true`. La variable está desactivada por defecto.
 
 La solicitud JSON requiere `first_name`, `last_name`, `email`, `password` y `birth_date` en formato `AAAA-MM-DD`. El correo se guarda en minúsculas y sin espacios exteriores. La contraseña debe tener entre 15 y 128 caracteres y se almacena como un hash Argon2id. Las frases con espacios son válidas.
 
@@ -60,3 +60,17 @@ Configura `JWT_SECRET_KEY` con una clave aleatoria de al menos 32 bytes, distint
 3. Ejecuta `GET /api/v1/auth/me` para obtener el perfil de la cuenta activa. El backend vuelve a comprobar el estado de la cuenta en cada solicitud protegida.
 
 El login devuelve el mismo `401` para correos inexistentes, contraseñas incorrectas y cuentas inactivas. `/me` devuelve `401` cuando falta el token, es inválido o expiró, o cuando la cuenta ya no está activa. Los JWT contienen solo el identificador interno del usuario, emisor, audiencia, emisión y vencimiento. Usa HTTPS al enviar credenciales y tokens fuera del entorno local. [Guía de autenticación de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) · [Documentación de PyJWT](https://pyjwt.readthedocs.io/en/stable/api.html)
+
+## Gestión de la cuenta
+
+Autoriza las solicitudes con **BearerAuth** en Swagger. `PUT /api/v1/auth/me` recibe `first_name`, `last_name`, `email` y `birth_date`. El correo se normaliza y se comprueba su unicidad. Se vuelve a verificar la mayoría de edad antes de guardar. El esquema rechaza campos adicionales como `id` e `is_active`.
+
+| Método | Ruta | Resultado |
+| --- | --- | --- |
+| `GET` | `/api/v1/users/me/addresses` | Lista las direcciones vigentes de la cuenta autenticada |
+| `POST` | `/api/v1/users/me/addresses` | Agrega una dirección y devuelve `201` |
+| `GET` | `/api/v1/users/me/addresses/{address_id}` | Consulta una dirección propia |
+| `PUT` | `/api/v1/users/me/addresses/{address_id}` | Actualiza una dirección propia |
+| `DELETE` | `/api/v1/users/me/addresses/{address_id}` | Marca la dirección como eliminada y devuelve `204` |
+
+Los formularios de dirección requieren `label`, `street`, `number`, `city`, `province`, `postal_code` y `country`. `unit` es opcional. La API determina el titular a partir de la sesión y devuelve `404` para direcciones ajenas o dadas de baja. La baja conserva internamente la fila.

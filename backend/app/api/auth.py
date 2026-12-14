@@ -20,9 +20,10 @@ from ..schemas.registration import (
     RegistrationResponse,
     RegistrationValidationError,
 )
-from ..schemas.users import UserResponse
+from ..schemas.users import ProfileUpdate, UserResponse
 from ..services.age import InvalidBirthDate
 from ..services.authentication import InvalidCredentials, authenticate_user
+from ..services.profile import update_profile
 from ..services.registration import register_user
 from ..services.tokens import create_access_token
 from .dependencies import get_current_user, require_auth_config, unauthorized
@@ -51,6 +52,19 @@ class AuthRoute(APIRoute):
 
 auth_router = APIRouter(prefix="/auth", tags=["Autenticación"], route_class=AuthRoute)
 registration_router = APIRouter(prefix="/auth", tags=["Autenticación"], route_class=AuthRoute)
+
+
+def birth_date_error(error: InvalidBirthDate) -> RequestValidationError:
+    return RequestValidationError(
+        [{"loc": ("body", "birth_date"), "msg": str(error), "type": "value_error"}]
+    )
+
+
+def email_conflict() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_409_CONFLICT,
+        detail="El correo electrónico ya está registrado",
+    )
 
 
 @auth_router.post(
@@ -99,6 +113,32 @@ def me(response: Response, user: Annotated[User, Depends(get_current_user)]) -> 
     return user
 
 
+@auth_router.put(
+    "/me",
+    summary="Actualizar los datos personales",
+    response_model=UserResponse,
+    responses={
+        401: {"description": "Sesión inválida"},
+        409: {"model": RegistrationConflict, "description": "Correo ya registrado"},
+        422: {"model": RegistrationValidationError, "description": "Datos personales inválidos"},
+    },
+)
+def edit_me(
+    data: ProfileUpdate,
+    response: Response,
+    user: Annotated[User, Depends(get_current_user)],
+    session: Annotated[Session, Depends(get_session)],
+) -> User:
+    """Actualiza nombre, apellido, correo y fecha de nacimiento de la cuenta autenticada."""
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return update_profile(user, data, UserRepository(session))
+    except InvalidBirthDate as error:
+        raise birth_date_error(error) from None
+    except EmailAlreadyRegistered:
+        raise email_conflict() from None
+
+
 @registration_router.post(
     "/register",
     summary="Registrar un usuario",
@@ -124,11 +164,6 @@ def register(
     try:
         return register_user(request, UserRepository(session))
     except InvalidBirthDate as error:
-        raise RequestValidationError(
-            [{"loc": ("body", "birth_date"), "msg": str(error), "type": "value_error"}]
-        ) from None
+        raise birth_date_error(error) from None
     except EmailAlreadyRegistered:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="El correo electrónico ya está registrado",
-        ) from None
+        raise email_conflict() from None

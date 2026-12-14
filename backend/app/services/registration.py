@@ -3,13 +3,12 @@ from datetime import date
 from ..models import User
 from ..repositories.users import EmailAlreadyRegistered, UserRepository
 from ..schemas.registration import RegistrationRequest
-from .age import InvalidBirthDate, calculate_age
+from .age import validate_adult
 from .passwords import password_hasher
 
 
 def register_user(request: RegistrationRequest, users: UserRepository) -> User:
-    if calculate_age(request.birth_date, date.today()) < 18:
-        raise InvalidBirthDate("Debes tener al menos 18 años para registrarte")
+    validate_adult(request.birth_date, date.today())
 
     if users.email_exists(request.email):
         raise EmailAlreadyRegistered

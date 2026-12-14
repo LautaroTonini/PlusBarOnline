@@ -1,3 +1,4 @@
+from .address import Address
 from .user import User
 
-__all__ = ["User"]
+__all__ = ["Address", "User"]
