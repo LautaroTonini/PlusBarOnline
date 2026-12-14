@@ -1,11 +1,5 @@
-import { useState } from 'react'
 import { formatCatalogPrice } from '../api/catalog.js'
-
-function ProductImage({ src }) {
-  const [failed, setFailed] = useState(false)
-  if (!src || failed) return <span className="catalog-image-empty">Sin imagen</span>
-  return <img src={src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
-}
+import ProductImage from './ProductImage.jsx'
 
 export default function ProductCard({ product, renderProductAction }) {
   const discounted = product.discount_percent > 0

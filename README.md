@@ -27,3 +27,31 @@ El frontend sirve un placeholder local por categoría.
 
 Consulta la [guía del backend](backend/README.md) para la configuración y las
 pruebas, y la [guía del frontend](frontend/README.md) para iniciar la interfaz.
+
+## PlusTender con Gemini
+
+1. Crea una clave en [Google AI Studio](https://aistudio.google.com/apikey) para
+   un proyecto del nivel gratuito con la facturación desactivada.
+2. Desde `backend/`, activa el entorno virtual, instala las dependencias con
+   `python -m pip install -r requirements.txt` y configura `backend/.env`.
+
+   ```dotenv
+   GEMINI_API_KEY=
+   GEMINI_MODEL=gemini-3.1-flash-lite
+   ```
+
+   Guarda la clave en `GEMINI_API_KEY` únicamente en el entorno del backend.
+   La [tabla oficial de precios](https://aistudio.google.com/docs/pricing#gemini-3.1-flash-lite)
+   incluye este modelo en el nivel gratuito.
+3. Ejecuta `python -m app.verify_gemini` desde `backend/`. Consulta los metadatos
+   del modelo con la clave configurada mediante la API oficial. La verificación
+   prescinde de la generación de respuestas.
+4. Inicia el backend y el frontend. Abre **PlusTender** e inicia sesión con
+   una cuenta adulta para usar Gemini. El asistente local atiende a visitantes y
+   también funciona cuando dejas `GEMINI_API_KEY` vacía.
+
+Si migras desde la configuración antigua del asistente, reemplaza
+`CHAT_PROVIDER_URL`, `CHAT_PROVIDER_API_KEY` y `CHAT_PROVIDER_MODEL` por las variables
+de Gemini. Usa una clave emitida para Gemini por Google AI Studio.
+
+Consulta la [arquitectura, límites y fallback de PlusTender](docs/hu05-chatbot.md).

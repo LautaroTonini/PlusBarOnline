@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../auth/context.js'
 
-export default function CatalogActions({ product }) {
+export default function CatalogActions({ product, onNavigate }) {
   const { user, authenticatedRequest } = useAuth()
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState(null)
 
   if (!product.available) return null
-  if (!user) return <Link to="/ingresar" className="button secondary">Ingresar para comprar</Link>
+  if (!user) return <Link to="/ingresar" className="button secondary" onClick={onNavigate}>Ingresar para comprar</Link>
 
   async function addProduct() {
     setBusy(true)
@@ -30,6 +30,6 @@ export default function CatalogActions({ product }) {
       {busy ? 'Agregando…' : 'Agregar al carrito'}
     </button>
     {result?.error && <p className="feedback error" role="alert">{result.error}</p>}
-    {result?.message && <p className="feedback success" role="status">{result.message} <Link to="/carrito">Ver carrito</Link></p>}
+    {result?.message && <p className="feedback success" role="status">{result.message} <Link to="/carrito" onClick={onNavigate}>Ver carrito</Link></p>}
   </div>
 }

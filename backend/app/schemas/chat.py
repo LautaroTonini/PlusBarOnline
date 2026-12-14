@@ -20,6 +20,7 @@ class ChatProduct(BaseModel):
     brand: str
     category: str
     description: str | None
+    image_url: str | None = None
     price: Decimal
     discount_percent: int
     is_alcoholic: bool

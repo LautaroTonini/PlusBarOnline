@@ -17,8 +17,8 @@
 .chat-window {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  width: min(26rem, calc(100vw - 2rem));
-  height: min(33rem, calc(100dvh - 5rem));
+  width: min(26rem, calc(100vw - max(1rem, env(safe-area-inset-left)) - max(1rem, env(safe-area-inset-right))));
+  height: min(33rem, calc(100dvh - 4rem - max(1rem, env(safe-area-inset-bottom))));
   overflow: hidden;
   background: var(--surface);
   color: var(--text);
@@ -44,6 +44,7 @@
 .chat-form input {
   min-width: 0;
   flex: 1;
+  font-size: 1rem;
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--line);
@@ -62,13 +63,28 @@
   background: #fbede4;
 }
 .chat-reply { margin-bottom: .9rem; }
+.chat-answer, .chat-product-description { white-space: pre-wrap; }
 .chat-intro { color: var(--muted); }
 .chat-card { padding: .55rem; border: 1px solid var(--line); border-radius: .6rem; margin: .45rem 0; }
 .chat-card h3 { font-size: .97rem; margin: 0 0 .3rem; overflow-wrap: anywhere; }
 .chat-card ul { margin-top: 0; padding-left: 1.15rem; }
 .chat-card p, .chat-card ul { font-size: .87rem; }
 .chat-products { list-style: none; margin: 0; padding: 0; }
-.chat-product-description { white-space: pre-wrap; }
+.chat-product { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: .65rem; }
+.chat-product-image {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  padding: .2rem;
+  overflow: hidden;
+  background: #f8eee4;
+  border-radius: .45rem;
+}
+.chat-product-image img { width: 100%; height: 100%; object-fit: contain; }
+.chat-product-image-empty { font-size: .73rem; color: var(--muted); text-align: center; }
+.chat-product-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; margin-top: .3rem; }
+.chat-product-actions .button { font-size: .8rem; }
 .chat-visually-hidden {
   position: absolute;
   width: 1px;

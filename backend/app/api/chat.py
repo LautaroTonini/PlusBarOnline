@@ -13,8 +13,8 @@ from sqlalchemy.orm import Session
 from ..database import get_session
 from ..schemas.chat import ChatRequest, ChatResponse
 from ..services.age import InvalidBirthDate, validate_adult
-from ..services.chat import ChatContext, chat_response, prepare_chat
-from ..services.chat_provider import ProviderUnavailable, select_references
+from ..services.chat import ChatContext, chat_response, live_products, prepare_chat
+from ..services.chat_provider import ChatProvider, ProviderUnavailable
 from .dependencies import bearer_auth, get_current_user
 
 
@@ -77,7 +77,12 @@ def get_chat_context(
 
 @chat_router.post(
     "/messages",
-    summary="Consultar al asistente de PlusBar",
+    summary="Consultar a PlusTender",
+    description=(
+        "Devuelve recetas y recomendaciones en español. Las fichas de productos usan datos verificados "
+        "de precio, promoción y stock. El mensaje y el historial se procesan localmente. "
+        "Gemini puede ordenar referencias para adultos autenticados si está habilitado."
+    ),
     openapi_extra={"security": [{}]},
     responses={
         401: {"description": "Credencial de sesión inválida"},
@@ -91,17 +96,30 @@ async def chat_message(
     context: Annotated[ChatContext, Depends(get_chat_context)],
     session: Annotated[Session, Depends(get_session)],
 ) -> ChatResponse:
-    config = request.app.state.config
+    provider: ChatProvider | None = request.app.state.chat_provider
     gate: Semaphore = request.app.state.chat_provider_gate
     references = None
     provider_failed = False
-    if config.chat_provider_url and not context.responsible_limit and (context.products or context.recipes):
+    if (
+        provider is not None and context.provider_allowed and not context.responsible_limit
+        and (context.provider_product_ids or context.recipes)
+    ):
         if gate.locked():
             provider_failed = True
         else:
             try:
                 async with gate:
-                    references = await select_references(config, context.provider_payload())
+                    bind = session.get_bind()
+
+                    # A timed-out lookup cannot share the fallback response's session.
+                    def lookup_catalog(ids: list[int]):
+                        with Session(bind) as tool_session:
+                            return live_products(tool_session, ids, context.alcohol_allowed)
+
+                    async def lookup(ids: list[int]):
+                        return await run_in_threadpool(lookup_catalog, ids)
+
+                    references = await provider.select(context, lookup)
             except ProviderUnavailable:
                 provider_failed = True
     return await run_in_threadpool(chat_response, session, context, references, provider_failed)
