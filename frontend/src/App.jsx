@@ -4,6 +4,7 @@ import RequireAuth from './auth/RequireAuth.jsx'
 import { useAuth } from './auth/context.js'
 import AccountLayout from './components/AccountLayout.jsx'
 import CatalogActions from './components/CatalogActions.jsx'
+import ChatAssistant from './components/ChatAssistant.jsx'
 import AddressesPage from './pages/AddressesPage.jsx'
 import CartPage from './pages/CartPage.jsx'
 import CatalogPage from './pages/CatalogPage.jsx'
@@ -80,5 +81,6 @@ export default function App() {
         />
       </Routes>
     </main>
+    <ChatAssistant />
   </>
 }
