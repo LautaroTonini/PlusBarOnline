@@ -1,0 +1,146 @@
+[
+  {
+    "product_name": "Quilmes Clásica 473 ml",
+    "discount_percent": 15,
+    "starts_in_days": -1,
+    "ends_in_days": 30
+  },
+  {
+    "product_name": "Quilmes Clásica 1 L",
+    "discount_percent": 10,
+    "starts_in_days": -2,
+    "ends_in_days": 37
+  },
+  {
+    "product_name": "Trapiche Malbec 750 ml",
+    "discount_percent": 20,
+    "starts_in_days": -3,
+    "ends_in_days": 44
+  },
+  {
+    "product_name": "Santa Julia Chardonnay 750 ml",
+    "discount_percent": 12,
+    "starts_in_days": -1,
+    "ends_in_days": 30
+  },
+  {
+    "product_name": "Johnnie Walker Red Label 750 ml",
+    "discount_percent": 10,
+    "starts_in_days": -2,
+    "ends_in_days": 37
+  },
+  {
+    "product_name": "Johnnie Walker Black Label 750 ml",
+    "discount_percent": 15,
+    "starts_in_days": -3,
+    "ends_in_days": 44
+  },
+  {
+    "product_name": "Smirnoff No. 21 700 ml",
+    "discount_percent": 12,
+    "starts_in_days": -1,
+    "ends_in_days": 30
+  },
+  {
+    "product_name": "Absolut Original 750 ml",
+    "discount_percent": 18,
+    "starts_in_days": -2,
+    "ends_in_days": 37
+  },
+  {
+    "product_name": "Beefeater London Dry 750 ml",
+    "discount_percent": 20,
+    "starts_in_days": -3,
+    "ends_in_days": 44
+  },
+  {
+    "product_name": "Bombay Sapphire 750 ml",
+    "discount_percent": 10,
+    "starts_in_days": -1,
+    "ends_in_days": 30
+  },
+  {
+    "product_name": "Havana Club Añejo 3 Años 750 ml",
+    "discount_percent": 15,
+    "starts_in_days": -2,
+    "ends_in_days": 37
+  },
+  {
+    "product_name": "Bacardí Carta Blanca 750 ml",
+    "discount_percent": 12,
+    "starts_in_days": -3,
+    "ends_in_days": 44
+  },
+  {
+    "product_name": "Fernet Branca 750 ml",
+    "discount_percent": 15,
+    "starts_in_days": -1,
+    "ends_in_days": 30
+  },
+  {
+    "product_name": "Fernet Branca 450 ml",
+    "discount_percent": 10,
+    "starts_in_days": -2,
+    "ends_in_days": 37
+  },
+  {
+    "product_name": "José Cuervo Especial Reposado 750 ml",
+    "discount_percent": 20,
+    "starts_in_days": -3,
+    "ends_in_days": 44
+  },
+  {
+    "product_name": "José Cuervo Especial Silver 750 ml",
+    "discount_percent": 15,
+    "starts_in_days": -1,
+    "ends_in_days": 30
+  },
+  {
+    "product_name": "Baileys Original 750 ml",
+    "discount_percent": 18,
+    "starts_in_days": -2,
+    "ends_in_days": 37
+  },
+  {
+    "product_name": "Amarula Cream 750 ml",
+    "discount_percent": 12,
+    "starts_in_days": -3,
+    "ends_in_days": 44
+  },
+  {
+    "product_name": "Coca-Cola Original 1,5 L",
+    "discount_percent": 10,
+    "starts_in_days": -1,
+    "ends_in_days": 30
+  },
+  {
+    "product_name": "Coca-Cola Sin Azúcar 1,5 L",
+    "discount_percent": 12,
+    "starts_in_days": -2,
+    "ends_in_days": 37
+  },
+  {
+    "product_name": "Patagonia 24.7 IPA 473 ml",
+    "discount_percent": 25,
+    "starts_in_days": -35,
+    "ends_in_days": -7
+  },
+  {
+    "product_name": "Álamos Malbec 750 ml",
+    "discount_percent": 20,
+    "starts_in_days": -28,
+    "ends_in_days": -3
+  },
+  {
+    "product_name": "Campari Bitter 750 ml",
+    "discount_percent": 15,
+    "starts_in_days": 7,
+    "ends_in_days": 35
+  },
+  {
+    "product_name": "Sprite Lima Limón 1,5 L",
+    "discount_percent": 10,
+    "starts_in_days": 14,
+    "ends_in_days": 42
+  }
+]

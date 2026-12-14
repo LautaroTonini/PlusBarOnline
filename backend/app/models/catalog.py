@@ -42,3 +42,11 @@ class Promotion(Base):
     discount_percent: Mapped[int]
     starts_at: Mapped[datetime] = mapped_column(DateTime)
     ends_at: Mapped[datetime] = mapped_column(DateTime)
+
+
+class CatalogSeedRun(Base):
+    __tablename__ = "catalog_seed_runs"
+    __table_args__ = {"mysql_engine": "InnoDB", "mysql_charset": "utf8mb4"}
+
+    name: Mapped[str] = mapped_column(String(100), primary_key=True)
+    started_at: Mapped[datetime] = mapped_column(DateTime)

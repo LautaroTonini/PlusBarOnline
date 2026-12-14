@@ -25,6 +25,10 @@ Desde `backend/`, usa el entorno virtual para ejecutar `python -m app.seed`. El 
 .\.venv\Scripts\python.exe -m app.seed
 ```
 
+Para cargar el catálogo de demostración en el esquema migrado, ejecuta
+`.\.venv\Scripts\python.exe -m app.seed_products`. El [README del proyecto](../README.md)
+describe los datos y el comportamiento al repetir la carga.
+
 Desde `backend/`, aplica las migraciones al esquema MySQL configurado y consulta la revisión instalada.
 
 ```powershell

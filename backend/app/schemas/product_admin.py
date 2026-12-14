@@ -20,6 +20,9 @@ ProductName = Annotated[str, StringConstraints(strip_whitespace=True, min_length
 ProductLabel = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Description = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
 Price = Annotated[Decimal, Field(ge=0, max_digits=12, decimal_places=2)]
+ProductImageUrl = HttpUrl | Annotated[
+    str, StringConstraints(pattern=r"^/catalog-placeholders/[a-z0-9-]+\.png$", max_length=2048)
+]
 
 
 class ProductData(BaseModel):
@@ -27,7 +30,7 @@ class ProductData(BaseModel):
 
     name: ProductName
     description: Description | None = None
-    image_url: HttpUrl | None = None
+    image_url: ProductImageUrl | None = None
     category: ProductLabel
     brand: ProductLabel
     price: Price
@@ -35,7 +38,7 @@ class ProductData(BaseModel):
 
     @model_validator(mode="after")
     def validate_image_url(self) -> Self:
-        if self.image_url and (
+        if isinstance(self.image_url, HttpUrl) and (
             self.image_url.username is not None
             or self.image_url.password is not None
             or len(str(self.image_url)) > 2048
