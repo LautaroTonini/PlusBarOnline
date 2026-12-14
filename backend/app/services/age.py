@@ -12,3 +12,8 @@ def calculate_age(birth_date: date, on_date: date) -> int:
 
     birthday_pending = (on_date.month, on_date.day) < (birth_date.month, birth_date.day)
     return on_date.year - birth_date.year - birthday_pending
+
+
+def validate_adult(birth_date: date, on_date: date) -> None:
+    if calculate_age(birth_date, on_date) < 18:
+        raise InvalidBirthDate("Debes tener al menos 18 años")

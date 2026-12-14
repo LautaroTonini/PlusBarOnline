@@ -59,7 +59,7 @@ def test_registers_user_on_their_eighteenth_birthday(
 @pytest.mark.parametrize(
     ("birth_date", "message"),
     [
-        ("2008-12-15", "Debes tener al menos 18 años para registrarte"),
+        ("2008-12-15", "Debes tener al menos 18 años"),
         ("2026-12-15", "La fecha de nacimiento no puede ser futura"),
     ],
 )

@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     )
 
     app_environment: Literal["development", "production"] = "production"
+    registration_enabled: bool = False
     jwt_secret_key: SecretStr = SecretStr("")
     jwt_access_token_minutes: int = Field(default=30, ge=1, le=1440)
     mysql_host: str = "127.0.0.1"
